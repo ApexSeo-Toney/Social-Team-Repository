@@ -1,0 +1,45 @@
+{
+  "goal_qualified_leads": 100,
+  "comment": "Only signals with a real data source carry weight. Signals listed under unmeasured have weight 0 until their named source file exists. Same inputs always produce the same score.",
+  "weights": {
+    "has_website": {
+      "points": 25,
+      "why": "A live site is the prerequisite for an SEO retainer pitch."
+    },
+    "has_phone": {
+      "points": 15,
+      "why": "Directly contactable today without email enrichment."
+    },
+    "multi_location": {
+      "points": 10,
+      "why": "Two or more locations on one domain implies budget for a retainer."
+    },
+    "rating_band": {
+      "bands": [
+        { "max": 3.9, "points": 30, "label": "3.9 or lower: visible reputation gap, strongest local-SEO opening" },
+        { "max": 4.5, "points": 20, "label": "4.0 to 4.5: established but improvable" },
+        { "max": 5.0, "points": 10, "label": "4.6 to 5.0: strong reputation, softer opening" }
+      ],
+      "missing": 0,
+      "why": "Google rating is a measured revenue and reputation proxy."
+    }
+  },
+  "max_score": 80,
+  "tiers": {
+    "HOT": 60,
+    "QUALIFIED": 40,
+    "WATCH": 0
+  },
+  "unmeasured_signals": [
+    { "signal": "Keyword positions page 2 to 5", "activates_when": "data/leads/rank-data.csv exists with columns domain,keyword,position" },
+    { "signal": "Review volume", "activates_when": "review counts are captured at discovery time (not present in current CSVs)" },
+    { "signal": "Core Web Vitals / LCP", "activates_when": "data/leads/cwv-data.csv exists with columns domain,lcp_ms,cwv_pass" },
+    { "signal": "Title/meta/schema/sitemap audit", "activates_when": "site crawling is possible (currently blocked by network egress policy)" },
+    { "signal": "Running paid ads on unranked terms", "activates_when": "an ads transparency source is connected" }
+  ],
+  "niche_by_file": {
+    "austin-coffee-shops.csv": "Coffee shop",
+    "austin-car-washes.csv": "Car wash"
+  },
+  "shared_link_hosts": ["linktr.ee", "linkin.bio", "beacons.ai"]
+}

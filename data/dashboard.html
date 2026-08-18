@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex SEO Command Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2312595a%22%2F%3E%3Cpath%20d%3D%22M16%206%20L26%2026%20H21.5%20L16%2014.5%20L10.5%2026%20H6%20Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{
+  --brand:#12595a; --brand-2:#0d3f40; --dark:#0b2f30; --darker:#071f20;
+  --page:#f2f5f5; --card:#ffffff; --rule:#d7dee1; --ink:#14181b; --body:#2b3238; --dim:#6d7981;
+  --good:#1e7d4f; --warn:#b07c1c; --blocked:#b3382e; --info:#2d5f8a;
+  --wash:#e8efef; --code:#0e2728; --code-ink:#cfe6e0;
+  --display:"Avenir Next",Futura,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--page);color:var(--body);font:15px/1.55 var(--ui)}
+a{color:var(--brand)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.eyebrow{display:flex;align-items:center;gap:12px;font:700 11px/1 var(--ui);letter-spacing:2.2px;text-transform:uppercase;color:var(--dim);margin:38px 0 14px}
+.eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--rule),transparent)}
+/* header */
+header.site{background:linear-gradient(135deg,var(--darker),var(--dark) 55%,var(--brand-2));color:#fff;padding:34px 0 26px}
+header.site .row{display:flex;align-items:center;gap:16px}
+.logo{width:46px;height:46px;flex:none}
+h1{font:600 26px/1.15 var(--display);letter-spacing:-.4px;margin:0}
+.tagline{margin:3px 0 0;color:#cfe0dd;font-size:13.5px}
+.goalbar{margin-top:18px}
+.goalbar .lbl{display:flex;justify-content:space-between;font:600 10.5px/1 var(--ui);letter-spacing:1.6px;text-transform:uppercase;color:#9fc0bc;margin-bottom:6px}
+.goalbar .track{height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+.goalbar .fill{height:100%;background:linear-gradient(to right,#3ba793,#7fd6c2);border-radius:3px}
+/* subnav */
+nav.sub{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--page) 78%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule);padding:9px 0}
+nav.sub .wrap{display:flex;gap:8px;flex-wrap:wrap}
+nav.sub a{font:600 12px/1 var(--ui);text-decoration:none;color:var(--body);border:1px solid var(--rule);background:var(--card);padding:7px 13px;border-radius:999px}
+nav.sub a:hover{border-color:var(--brand);color:var(--brand)}
+/* cockpit */
+.cockpit{background:linear-gradient(160deg,var(--dark),var(--darker));border-radius:16px;padding:22px;color:#e8f1ef;margin-top:26px}
+.cockpit .head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.cockpit h2{font:600 17px/1 var(--display);margin:0;color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:700 10.5px/1 var(--ui);letter-spacing:1.2px;padding:6px 11px;border-radius:999px;border:1px solid}
+.chip.live{color:#8be0b8;border-color:#2e6b4d}.chip.blocked{color:#f2a49b;border-color:#7a3a33}.chip.idle{color:#e7c98a;border-color:#75632f}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.ccard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-top:3px solid var(--info);border-radius:10px;padding:14px 15px}
+.ccard.good{border-top-color:var(--good)}.ccard.warn{border-top-color:var(--warn)}.ccard.blocked{border-top-color:var(--blocked)}
+.ccard .n{font:600 30px/1 var(--display);font-variant-numeric:tabular-nums;color:#fff}
+.ccard .cap{font:700 10.5px/1.3 var(--ui);letter-spacing:1.4px;text-transform:uppercase;color:#9fc0bc;margin-top:6px}
+.ccard .do{font-size:12.5px;color:#c4d6d2;margin-top:7px;line-height:1.45}
+/* readiness */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:18px}
+.panel h3{margin:0 0 12px;font:600 15px/1 var(--display);color:var(--ink)}
+.srccard{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--rule);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.srccard code{background:var(--wash);padding:1px 6px;border-radius:5px;font-size:12px}
+.blocker{border-left:3px solid var(--info);background:var(--page);border-radius:0 9px 9px 0;padding:10px 13px;margin-bottom:9px}
+.blocker.blocked{border-left-color:var(--blocked)}.blocker.warn{border-left-color:var(--warn)}
+.blocker .bn{font-weight:700;color:var(--ink);font-size:13.5px}
+.blocker .bm{font-size:12.5px;color:var(--dim);margin:3px 0}
+.blocker .bu{font-size:12.5px}.blocker .bu code{background:var(--wash);padding:1px 6px;border-radius:5px;font-size:11.5px}
+.gatehead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;font-weight:700;margin-bottom:12px}
+.gatehead.blocked{background:color-mix(in srgb,var(--blocked) 12%,white);color:var(--blocked);border:1px solid color-mix(in srgb,var(--blocked) 35%,white)}
+.gatehead.open{background:color-mix(in srgb,var(--good) 12%,white);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 35%,white)}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:16px;transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(11,47,48,.10)}
+.kpi .n{font:600 32px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi .cap{font:700 10.5px/1.35 var(--ui);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-top:7px}
+.kpi.empty .n{font-size:13px;line-height:1.4;color:var(--dim);font-family:var(--ui);font-weight:500}
+/* bars */
+.bars .row{display:grid;grid-template-columns:170px 1fr 36px;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+.bars .track{height:9px;background:var(--wash);border-radius:5px;overflow:hidden}
+.bars .fill{height:100%;background:linear-gradient(to right,var(--brand),color-mix(in srgb,var(--brand) 55%,white));border-radius:5px}
+.bars .val{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-weight:600}
+.feed{border-top:1px dashed var(--rule);margin-top:14px;padding-top:12px}
+.feed .fr{display:flex;gap:10px;font-size:12.5px;margin-bottom:7px}
+.feed .ft{color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* table */
+.tablewrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.tscroll{max-height:520px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:880px}
+thead th{position:sticky;top:0;background:var(--dark);color:#dcebe8;font:700 10.5px/1.3 var(--ui);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:10px 12px;cursor:pointer;user-select:none;white-space:nowrap;z-index:5}
+thead th .dir{opacity:.7;font-size:9px;margin-left:4px}
+tbody td{padding:9px 12px;border-top:1px solid var(--rule);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:nth-child(even){background:var(--page)}
+tbody tr:hover{background:var(--wash)}
+.pill{display:inline-block;font:700 10px/1 var(--ui);letter-spacing:.8px;padding:5px 9px;border-radius:999px}
+.pill.HOT{background:color-mix(in srgb,var(--blocked) 14%,white);color:var(--blocked)}
+.pill.QUALIFIED{background:color-mix(in srgb,var(--brand) 14%,white);color:var(--brand-2)}
+.pill.WATCH{background:var(--wash);color:var(--dim)}
+.scoren{font:600 17px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mut{color:var(--dim);font-size:11.5px}
+.btn{font:600 11.5px/1 var(--ui);border:1px solid var(--rule);background:var(--card);border-radius:7px;padding:6px 10px;cursor:pointer;color:var(--brand-2)}
+.btn:hover{border-color:var(--brand)}
+/* rubric */
+details.rubric{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 18px;margin-top:12px}
+details.rubric summary{font-weight:700;color:var(--ink);cursor:pointer}
+.rubric table{min-width:0;font-size:12.5px;margin-top:10px}
+.rubric td,.rubric th{padding:6px 10px;border-top:1px solid var(--rule);text-align:left}
+/* console */
+.console{background:var(--code);border-radius:12px;overflow:hidden;color:var(--code-ink);font:12.5px/1.7 "SF Mono",Menlo,Consolas,monospace}
+.console .bar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);padding:9px 14px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot1{background:#e0655a}.dot2{background:#e0b25a}.dot3{background:#5ac08a}
+.console .title{flex:1;text-align:center;font:600 11px/1 var(--ui);letter-spacing:1.2px;color:#9ec4bd}
+.console .stat{font:700 10px/1 var(--ui);letter-spacing:1.2px;padding:4px 9px;border-radius:999px;border:1px solid}
+.console .stat.paused{color:#e7c98a;border-color:#75632f}
+.console .body{padding:14px 16px;min-height:170px}
+.cl{white-space:pre-wrap}
+.cl.cmd{color:#8fd8c5}.cl.cmd::before{content:"$ "}
+.cl.ok::before{content:"  \2713 ";color:#7bd0a0}
+.cl.err{color:#f0a79e}.cl.err::before{content:"  \2717 "}
+.cl.info{color:#9fb8c9}.cl.info::before{content:"  \00B7 "}
+.caret{display:inline-block;width:7px;height:13px;background:#8fd8c5;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* cluster */
+.clusterpanel{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:18px}
+.searchrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;position:relative}
+#clsearch{flex:1;min-width:220px;font:14px var(--ui);padding:10px 13px;border:1px solid var(--rule);border-radius:9px;background:var(--page)}
+#clsearch:focus{outline:2px solid color-mix(in srgb,var(--brand) 45%,white)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:50%}
+.dropdown{position:absolute;top:46px;left:0;right:0;max-width:430px;background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:0 14px 34px rgba(11,47,48,.16);z-index:40;display:none;overflow:hidden}
+.dropdown.on{display:block}
+.dd{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;font-size:13px;cursor:pointer}
+.dd:hover{background:var(--wash)}
+.dd .m{color:var(--dim);font-size:11.5px}
+svg.cluster{width:100%;height:auto;display:block}
+.hubcore{fill:var(--dark)}
+.hublbl{fill:var(--dim);font:700 11px var(--ui);letter-spacing:1.4px;text-transform:uppercase}
+.hubn{fill:#fff;font:600 13px var(--display)}
+.edge{stroke:var(--rule);stroke-width:1}
+circle.node{cursor:pointer;stroke:#fff;stroke-width:1.4;transition:opacity .15s}
+.n-site{fill:var(--brand)}
+.n-nosite{fill:var(--warn)}
+svg.cluster.searching circle.node{opacity:.14}
+svg.cluster.searching circle.node.hit{opacity:1;stroke:var(--ink)}
+.nodelbl{fill:var(--body);font:10.5px var(--ui);pointer-events:none}
+/* funnel */
+.funnel .frow{display:grid;grid-template-columns:190px 1fr 46px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
+.funnel .track{height:20px;background:var(--wash);border-radius:5px;overflow:hidden}
+.funnel .fill{height:100%;background:linear-gradient(to right,var(--brand-2),var(--brand));border-radius:5px}
+.emptycard{border:1px dashed var(--rule);border-radius:10px;padding:16px;color:var(--dim);font-size:13.5px;background:var(--page)}
+.emptycard b{color:var(--ink)}
+pre.gate{background:var(--code);color:var(--code-ink);border-radius:10px;padding:14px 16px;font:12px/1.65 "SF Mono",Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap}
+/* drawer */
+#scrim{position:fixed;inset:0;background:rgba(7,31,32,.55);z-index:90;display:none}
+#scrim.on{display:block}
+#drawer{position:fixed;top:0;right:-560px;width:min(540px,94vw);height:100%;z-index:95;background:color-mix(in srgb,var(--darker) 92%,black);color:#dfeceb;transition:right .22s ease;overflow-y:auto;border-left:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+#drawer.on{right:0}
+#drawer .inner{padding:26px}
+#drawer h3{font:600 21px/1.2 var(--display);color:#fff;margin:4px 0 2px}
+#drawer .close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.08);border:0;color:#fff;font:700 13px var(--ui);border-radius:8px;padding:8px 11px;cursor:pointer}
+#drawer .sec{font:700 10.5px/1 var(--ui);letter-spacing:1.6px;text-transform:uppercase;color:#8fb5af;margin:22px 0 9px;border-top:1px solid rgba(255,255,255,.1);padding-top:14px}
+#drawer table{min-width:0;width:100%;font-size:12.5px}
+#drawer td{padding:5px 8px;border-top:1px solid rgba(255,255,255,.08);color:#cfe0dd}
+#drawer .big{font:600 40px/1 var(--display);font-variant-numeric:tabular-nums;color:#fff}
+#drawer a{color:#8fd8c5}
+#drawer ul{margin:6px 0;padding-left:18px;font-size:13px;color:#cfe0dd}
+footer{margin:44px 0 30px;color:var(--dim);font-size:12px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.bars .row{grid-template-columns:120px 1fr 32px}}
+</style>
+</head><body>
+
+<header class="site"><div class="wrap">
+  <div class="row"><svg class="logo" viewBox="0 0 46 46" role="img" aria-label="Apex SEO"><rect width="46" height="46" rx="10" fill="#ffffff" opacity="0.10"/><path d="M23 8 L37 38 H30.6 L23 21.5 L15.4 38 H9 Z" fill="#7fd6c2"/></svg><div>
+    <h1>Apex SEO Command Center</h1>
+    <p class="tagline">Outbound lead engine for local SEO: what the agent found, what is blocked, who to touch today.</p>
+  </div></div>
+  <div class="goalbar"><div class="lbl"><span>Qualified-lead goal</span><span>28 of 100 (28%)</span></div>
+  <div class="track"><div class="fill" style="width:28%"></div></div></div>
+</div></header>
+
+<nav class="sub"><div class="wrap">
+  <a href="#today">Today</a><a href="#readiness">Readiness</a><a href="#kpis">KPIs</a><a href="#pipeline">Pipeline</a>
+  <a href="#opps">Opportunities</a><a href="#console">Console</a><a href="#cluster">Memory Cluster</a><a href="#outbound">Outbound</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="today">
+  <div class="cockpit">
+    <div class="head"><h2>Today</h2><div class="chips"><span class="chip idle">DISCOVERY: IDLE</span><span class="chip blocked">OUTREACH: BLOCKED</span></div></div>
+    <div class="cards">
+      <div class="ccard good"><div class="n">20</div><div class="cap">New opportunities, last run</div><div class="do">2026-08-18: Car wash. Review the ranked table below.</div></div>
+      <div class="ccard warn"><div class="n">0</div><div class="cap">Awaiting approval</div><div class="do">Drafting has not started: the send gate is blocked.</div></div>
+      <div class="ccard info"><div class="n">0</div><div class="cap">Replies waiting</div><div class="do">No inbox is connected, so replies cannot be tracked yet.</div></div>
+      <div class="ccard blocked"><div class="n">4</div><div class="cap">Blocked items</div><div class="do">Open Command Readiness for the exact unblock steps.</div></div>
+      <div class="ccard info"><div class="n">none</div><div class="cap">Next scheduled run</div><div class="do">Discovery is manual today. Schedule one to automate mornings.</div></div>
+      <div class="ccard good"><div class="n">12</div><div class="cap">Hot accounts to touch</div><div class="do">Highest scores first: call the phone numbers in the table.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="readiness">
+  <p class="eyebrow">Command readiness</p>
+  <div class="grid2">
+    <div class="panel"><h3>System state</h3>
+      <div class="srccard"><span><code>data/leads/austin-car-washes.csv</code> Car wash</span><b>20 rows</b></div><div class="srccard"><span><code>data/leads/austin-coffee-shops.csv</code> Coffee shop</span><b>20 rows</b></div>
+      <div class="srccard"><span><code>data/leads/discovery-runs.json</code> run manifest</span><b>2 runs</b></div>
+      <div class="srccard"><span><code>data/leads/verified-emails.csv</code> verified contacts</span><b>0 rows</b></div>
+      <div class="srccard"><span><code>data/leads/rank-data.csv</code> keyword ranks</span><b>missing</b></div>
+    </div>
+    <div class="panel"><h3>Next actions</h3>
+      <div class="blocker blocked"><div class="bn">Email enrichment blocked by network egress</div><div class="bm">Outbound requests to business websites return EGRESS_BLOCKED, so 0 emails could be verified.</div><div class="bu">Unblock: <code>In the Claude Code environment settings, set Network access to allow outbound web, then rerun enrichment against the 32 domains on file.</code></div></div><div class="blocker blocked"><div class="bn">Send gate failing (5 preconditions)</div><div class="bm">See the verbatim preflight output in the Outbound section.</div><div class="bu">Unblock: <code>node scripts/outreach-preflight.mjs (fix each FAIL line; create config/outreach.json)</code></div></div><div class="blocker warn"><div class="bn">No verified recipient addresses</div><div class="bm">0 of 38 leads have a verified email. Pattern-guessed addresses are never used.</div><div class="bu">Unblock: <code>Place a verified export at data/leads/verified-emails.csv (columns: domain,email,source), or unblock enrichment above.</code></div></div><div class="blocker warn"><div class="bn">Keyword rank signals inactive (weight 0)</div><div class="bm">No rank data source exists, so the highest-value SEO signal cannot be scored.</div><div class="bu">Unblock: <code>Add data/leads/rank-data.csv with columns domain,keyword,position from a rank API export.</code></div></div><div class="blocker info"><div class="bn">No scheduler</div><div class="bm">Discovery runs are manual. Next scheduled run: none.</div><div class="bu">Unblock: <code>Schedule a recurring discovery run, then regenerate: node dashboard.mjs</code></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="kpis">
+  <p class="eyebrow">Overview</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">38</div><div class="cap">Unique businesses</div></div>
+    <div class="kpi"><div class="n">12</div><div class="cap">Hot</div></div>
+    <div class="kpi"><div class="n">16</div><div class="cap">Qualified</div></div>
+    <div class="kpi"><div class="n">1</div><div class="cap">Markets covered</div></div>
+    <div class="kpi"><div class="n">2</div><div class="cap">Niches covered</div></div>
+    <div class="kpi"><div class="n">49</div><div class="cap">Avg opportunity score</div></div>
+    <div class="kpi empty"><div class="n">Review counts are not captured in the discovery CSVs yet, so total reviews reached has no source.</div><div class="cap">Reviews reached</div></div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <p class="eyebrow">Pipeline breakdown</p>
+  <div class="grid2">
+    <div class="panel bars"><h3>By niche and market</h3>
+      <div class="row"><span>Car wash</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="val">19</span></div><div class="row"><span>Coffee shop</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="val">19</span></div>
+      <div style="height:10px"></div>
+      <div class="row"><span>Austin, TX</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">38</span></div>
+    </div>
+    <div class="panel bars"><h3>By score bucket</h3>
+      <div class="row"><span>60 to 80 (HOT)</span><div class="track"><div class="fill" style="width:32%"></div></div><span class="val">12</span></div><div class="row"><span>40 to 59 (QUALIFIED)</span><div class="track"><div class="fill" style="width:42%"></div></div><span class="val">16</span></div><div class="row"><span>0 to 39 (WATCH)</span><div class="track"><div class="fill" style="width:26%"></div></div><span class="val">10</span></div>
+      <div class="feed"><h3 style="font-size:13px">Discovery activity</h3>
+      <div class="fr"><span class="ft">2026-08-18</span><span>car wash in Austin, TX (downtown center, 25km radius): <b>20 results</b> from google-maps-mcp (Places API)</span></div><div class="fr"><span class="ft">2026-08-18</span><span>coffee shops in Austin, TX (downtown center, 15km radius): <b>20 results</b> from google-maps-mcp (Places API)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="opps">
+  <p class="eyebrow">Ranked opportunities</p>
+  
+  <div class="tablewrap"><div class="tscroll"><table id="oppstable">
+    <thead><tr>
+      <th data-type="num">Score<span class="dir"></span></th><th data-type="text">Tier<span class="dir"></span></th>
+      <th data-type="text">Business<span class="dir"></span></th><th data-type="text">Niche<span class="dir"></span></th>
+      <th data-type="text">Market<span class="dir"></span></th><th data-type="num">Rating<span class="dir"></span></th>
+      <th data-type="text">Domain<span class="dir"></span></th><th data-type="text">Contact<span class="dir"></span></th>
+      <th data-type="text">Status<span class="dir"></span></th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+<tr data-key="palmscarwash.com">
+  <td><span class="scoren">70</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Palms Car Wash</b><div class="mut">2 locations</div></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.5">4.5</td>
+  <td><a href="http://www.palmscarwash.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">palmscarwash.com</a></td>
+  <td><a href="tel:5126232100" onclick="event.stopPropagation()">(512) 623-2100</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="palmscarwash.com">Dossier</button></td>
+</tr>
+<tr data-key="surfthruexpress.com">
+  <td><span class="scoren">70</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Surf Thru Express Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="3.3">3.3</td>
+  <td><a href="https://www.surfthruexpress.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">surfthruexpress.com</a></td>
+  <td><a href="tel:5123821159" onclick="event.stopPropagation()">(512) 382-1159</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="surfthruexpress.com">Dossier</button></td>
+</tr>
+<tr data-key="finishlinewash.com">
+  <td><span class="scoren">70</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>The Finish Line Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="3.5">3.5</td>
+  <td><a href="http://www.finishlinewash.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">finishlinewash.com</a></td>
+  <td><a href="tel:5123289274" onclick="event.stopPropagation()">(512) 328-9274</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="finishlinewash.com">Dossier</button></td>
+</tr>
+<tr data-key="blacksheepcoffee.co.uk">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Black Sheep Coffee (6th &amp; Guadalupe)</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.4">4.4</td>
+  <td><a href="https://blacksheepcoffee.co.uk/" target="_blank" rel="noopener" onclick="event.stopPropagation()">blacksheepcoffee.co.uk</a></td>
+  <td><a href="tel:7374202504" onclick="event.stopPropagation()">(737) 420-2504</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="blacksheepcoffee.co.uk">Dossier</button></td>
+</tr>
+<tr data-key="gocarwash.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>GO Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.3">4.3</td>
+  <td><a href="https://gocarwash.com/location/cannon/" target="_blank" rel="noopener" onclick="event.stopPropagation()">gocarwash.com</a></td>
+  <td><a href="tel:5128934484" onclick="event.stopPropagation()">(512) 893-4484</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="gocarwash.com">Dossier</button></td>
+</tr>
+<tr data-key="houndstoothcoffee.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Houndstooth Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.5">4.5</td>
+  <td><a href="http://www.houndstoothcoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">houndstoothcoffee.com</a></td>
+  <td><a href="tel:5123946051" onclick="event.stopPropagation()">(512) 394-6051</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="houndstoothcoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="idlewildcoffee.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Idlewild Coffee</b><div class="mut">2 locations</div></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.8">4.8</td>
+  <td><a href="http://idlewildcoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">idlewildcoffee.com</a></td>
+  <td><a href="tel:5128040472" onclick="event.stopPropagation()">(512) 804-0472</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="idlewildcoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="jurassiccarwash.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Jurassic Car Wash - Congress</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.4">4.4</td>
+  <td><a href="https://www.jurassiccarwash.com/locations/south-congress" target="_blank" rel="noopener" onclick="event.stopPropagation()">jurassiccarwash.com</a></td>
+  <td><a href="tel:5122402529" onclick="event.stopPropagation()">(512) 240-2529</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="jurassiccarwash.com">Dossier</button></td>
+</tr>
+<tr data-key="mistercarwash.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Mister Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.4">4.4</td>
+  <td><a href="https://mistercarwash.com/store/burnet/" target="_blank" rel="noopener" onclick="event.stopPropagation()">mistercarwash.com</a></td>
+  <td><a href="tel:5124514970" onclick="event.stopPropagation()">(512) 451-4970</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="mistercarwash.com">Dossier</button></td>
+</tr>
+<tr data-key="nicencleanatx.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Nice-N-Clean</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.5">4.5</td>
+  <td><a href="https://www.nicencleanatx.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">nicencleanatx.com</a></td>
+  <td><a href="tel:5125172778" onclick="event.stopPropagation()">(512) 517-2778</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="nicencleanatx.com">Dossier</button></td>
+</tr>
+<tr data-key="universitycw.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>University Car Wash &amp; Vehicle Inspections</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.2">4.2</td>
+  <td><a href="https://universitycw.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">universitycw.com</a></td>
+  <td><a href="tel:5125339274" onclick="event.stopPropagation()">(512) 533-9274</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="universitycw.com">Dossier</button></td>
+</tr>
+<tr data-key="washarooatx.com">
+  <td><span class="scoren">60</span><span class="mut"> /80</span></td>
+  <td><span class="pill HOT">HOT</span></td>
+  <td><b>Washaroo Hand Car Wash - East Austin</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.4">4.4</td>
+  <td><a href="https://www.washarooatx.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">washarooatx.com</a></td>
+  <td><a href="tel:5123946077" onclick="event.stopPropagation()">(512) 394-6077</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="washarooatx.com">Dossier</button></td>
+</tr>
+<tr data-key="clean-o-matic.com">
+  <td><span class="scoren">55</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Eureka Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="2.2">2.2</td>
+  <td><a href="http://www.clean-o-matic.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">clean-o-matic.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="clean-o-matic.com">Dossier</button></td>
+</tr>
+<tr data-key="blkcatcoffee.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Black Cat Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="5">5.0</td>
+  <td><a href="https://blkcatcoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">blkcatcoffee.com</a></td>
+  <td><a href="tel:6506406906" onclick="event.stopPropagation()">(650) 640-6906</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="blkcatcoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="cafecremeaustin.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Cafe Creme - Downtown</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.7">4.7</td>
+  <td><a href="https://cafecremeaustin.com/locations/downtown" target="_blank" rel="noopener" onclick="event.stopPropagation()">cafecremeaustin.com</a></td>
+  <td><a href="tel:5127300377" onclick="event.stopPropagation()">(512) 730-0377</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="cafecremeaustin.com">Dossier</button></td>
+</tr>
+<tr data-key="clubroomatx.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Clubroom Coffee + Cocktails</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="5">5.0</td>
+  <td><a href="https://www.clubroomatx.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">clubroomatx.com</a></td>
+  <td><a href="tel:5123000455" onclick="event.stopPropagation()">(512) 300-0455</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="clubroomatx.com">Dossier</button></td>
+</tr>
+<tr data-key="completeautodetail.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Complete Auto Detail &amp; Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.6">4.6</td>
+  <td><a href="https://www.completeautodetail.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">completeautodetail.com</a></td>
+  <td><a href="tel:5124368222" onclick="event.stopPropagation()">(512) 436-8222</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="completeautodetail.com">Dossier</button></td>
+</tr>
+<tr data-key="joscoffee.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Jo&#39;s Coffee - Sixth &amp; Lavaca</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="5">5.0</td>
+  <td><a href="https://www.joscoffee.com/sixth-and-lavaca" target="_blank" rel="noopener" onclick="event.stopPropagation()">joscoffee.com</a></td>
+  <td><a href="tel:7372634904" onclick="event.stopPropagation()">(737) 263-4904</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="joscoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="siphausatx.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Sip Haus - Austin</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.8">4.8</td>
+  <td><a href="http://siphausatx.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">siphausatx.com</a></td>
+  <td><a href="tel:5128886595" onclick="event.stopPropagation()">(512) 888-6595</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="siphausatx.com">Dossier</button></td>
+</tr>
+<tr data-key="sudsdeluxe.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Suds Deluxe Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.8">4.8</td>
+  <td><a href="https://www.sudsdeluxe.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">sudsdeluxe.com</a></td>
+  <td><a href="tel:7373281947" onclick="event.stopPropagation()">(737) 328-1947</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="sudsdeluxe.com">Dossier</button></td>
+</tr>
+<tr data-key="washshop.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>The Wash Shop</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.7">4.7</td>
+  <td><a href="https://washshop.com/guadalupe-austin-tx/" target="_blank" rel="noopener" onclick="event.stopPropagation()">washshop.com</a></td>
+  <td><a href="tel:5124512696" onclick="event.stopPropagation()">(512) 451-2696</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="washshop.com">Dossier</button></td>
+</tr>
+<tr data-key="whitewatercw.com">
+  <td><span class="scoren">50</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>WhiteWater Express Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.9">4.9</td>
+  <td><a href="https://whitewatercw.com/locations/austin-menchaca" target="_blank" rel="noopener" onclick="event.stopPropagation()">whitewatercw.com</a></td>
+  <td><a href="tel:5126708553" onclick="event.stopPropagation()">(512) 670-8553</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="whitewatercw.com">Dossier</button></td>
+</tr>
+<tr data-key="barton-springs-car-wash-500-s-lamar-blvd">
+  <td><span class="scoren">45</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Barton Springs Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="3.7">3.7</td>
+  <td><span class="mut">no site</span></td>
+  <td><a href="tel:5122369274" onclick="event.stopPropagation()">(512) 236-9274</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="barton-springs-car-wash-500-s-lamar-blvd">Dossier</button></td>
+</tr>
+<tr data-key="blackfoxcoffee.com">
+  <td><span class="scoren">45</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Black Fox Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.5">4.5</td>
+  <td><a href="https://www.blackfoxcoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">blackfoxcoffee.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="blackfoxcoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="cuveecoffee.com">
+  <td><span class="scoren">45</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Cuvee Coffee &amp; Bar</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.3">4.3</td>
+  <td><a href="https://www.cuveecoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">cuveecoffee.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="cuveecoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="daydreamer.coffee">
+  <td><span class="scoren">45</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Daydreamer Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.5">4.5</td>
+  <td><a href="https://daydreamer.coffee/" target="_blank" rel="noopener" onclick="event.stopPropagation()">daydreamer.coffee</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="daydreamer.coffee">Dossier</button></td>
+</tr>
+<tr data-key="king-of-the-road-car-wash-5423-cameron-rd">
+  <td><span class="scoren">45</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>King Of The Road Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="3.8">3.8</td>
+  <td><span class="mut">no site</span></td>
+  <td><a href="tel:5122176221" onclick="event.stopPropagation()">(512) 217-6221</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="king-of-the-road-car-wash-5423-cameron-rd">Dossier</button></td>
+</tr>
+<tr data-key="marriott.com">
+  <td><span class="scoren">45</span><span class="mut"> /80</span></td>
+  <td><span class="pill QUALIFIED">QUALIFIED</span></td>
+  <td><b>Morningbird</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.5">4.5</td>
+  <td><a href="https://www.marriott.com/en-us/hotels/ausbr-downright-austin-a-renaissance-hotel/dining/" target="_blank" rel="noopener" onclick="event.stopPropagation()">marriott.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="marriott.com">Dossier</button></td>
+</tr>
+<tr data-key="cicciobomba.com">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Ciccio Bomba - Scarborough</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.6">4.6</td>
+  <td><a href="https://www.cicciobomba.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">cicciobomba.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="cicciobomba.com">Dossier</button></td>
+</tr>
+<tr data-key="family-car-wash-1112-w-koenig-ln">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Family Car Wash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4">4.0</td>
+  <td><span class="mut">no site</span></td>
+  <td><a href="tel:5124508093" onclick="event.stopPropagation()">(512) 450-8093</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="family-car-wash-1112-w-koenig-ln">Dossier</button></td>
+</tr>
+<tr data-key="fleetcoffee.com">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Fleet Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.9">4.9</td>
+  <td><a href="https://www.fleetcoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">fleetcoffee.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="fleetcoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="floracoffee.co">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Flora Coffee &amp; Culture</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.9">4.9</td>
+  <td><a href="http://floracoffee.co/" target="_blank" rel="noopener" onclick="event.stopPropagation()">floracoffee.co</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="floracoffee.co">Dossier</button></td>
+</tr>
+<tr data-key="gramortx.com">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Gra Mor</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.6">4.6</td>
+  <td><a href="https://www.gramortx.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">gramortx.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="gramortx.com">Dossier</button></td>
+</tr>
+<tr data-key="klerjecoffee.com">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Klerje Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.8">4.8</td>
+  <td><a href="https://www.klerjecoffee.com/" target="_blank" rel="noopener" onclick="event.stopPropagation()">klerjecoffee.com</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="klerjecoffee.com">Dossier</button></td>
+</tr>
+<tr data-key="the-carwash-at-mlk-3223-e-martin-luther-king-jr-blvd">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>The Carwash at MLK</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="4.1">4.1</td>
+  <td><span class="mut">no site</span></td>
+  <td><a href="tel:5127301530" onclick="event.stopPropagation()">(512) 730-1530</a></td>
+  <td><span class="mut">Phone only</span></td>
+  <td><button class="btn" data-open="the-carwash-at-mlk-3223-e-martin-luther-king-jr-blvd">Dossier</button></td>
+</tr>
+<tr data-key="linktr.ee/trippybuckcoffee">
+  <td><span class="scoren">35</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Trippy Buck Coffee</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="4.9">4.9</td>
+  <td><a href="https://linktr.ee/TrippyBuckCoffee" target="_blank" rel="noopener" onclick="event.stopPropagation()">linktr.ee/trippybuckcoffee</a></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="linktr.ee/trippybuckcoffee">Dossier</button></td>
+</tr>
+<tr data-key="laserwash-400-s-congress-ave">
+  <td><span class="scoren">30</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Laserwash</b></td>
+  <td>Car wash</td>
+  <td>Austin, TX</td>
+  <td data-v="2.9">2.9</td>
+  <td><span class="mut">no site</span></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="laserwash-400-s-congress-ave">Dossier</button></td>
+</tr>
+<tr data-key="cielito-lindo-cafe-411-brazos-st-apt-101">
+  <td><span class="scoren">10</span><span class="mut"> /80</span></td>
+  <td><span class="pill WATCH">WATCH</span></td>
+  <td><b>Cielito Lindo Cafe</b></td>
+  <td>Coffee shop</td>
+  <td>Austin, TX</td>
+  <td data-v="5">5.0</td>
+  <td><span class="mut">no site</span></td>
+  <td><span class="mut">none</span></td>
+  <td><span class="mut">No verified contact</span></td>
+  <td><button class="btn" data-open="cielito-lindo-cafe-411-brazos-st-apt-101">Dossier</button></td>
+</tr></tbody>
+  </table></div></div>
+  <details class="rubric"><summary>Scoring rubric (auditable, tiers: HOT at 60+, QUALIFIED at 40+, WATCH below 40; max 80)</summary>
+    <table><thead><tr><th>Signal</th><th>Points</th><th>Basis</th></tr></thead>
+    <tbody><tr><td>Has a website</td><td>+25</td><td>A live site is the prerequisite for an SEO retainer pitch.</td></tr><tr><td>Has a phone number</td><td>+15</td><td>Directly contactable today without email enrichment.</td></tr><tr><td>Multiple locations, one domain</td><td>+10</td><td>Two or more locations on one domain implies budget for a retainer.</td></tr><tr><td>Rating 3.9 or lower</td><td>+30</td><td>visible reputation gap, strongest local-SEO opening</td></tr><tr><td>Rating 4.0 to 4.5</td><td>+20</td><td>established but improvable</td></tr><tr><td>Rating 4.6 to 5.0</td><td>+10</td><td>strong reputation, softer opening</td></tr><tr><td>Keyword positions page 2 to 5</td><td>0 (inactive)</td><td>Activates when: data/leads/rank-data.csv exists with columns domain,keyword,position</td></tr><tr><td>Review volume</td><td>0 (inactive)</td><td>Activates when: review counts are captured at discovery time (not present in current CSVs)</td></tr><tr><td>Core Web Vitals / LCP</td><td>0 (inactive)</td><td>Activates when: data/leads/cwv-data.csv exists with columns domain,lcp_ms,cwv_pass</td></tr><tr><td>Title/meta/schema/sitemap audit</td><td>0 (inactive)</td><td>Activates when: site crawling is possible (currently blocked by network egress policy)</td></tr><tr><td>Running paid ads on unranked terms</td><td>0 (inactive)</td><td>Activates when: an ads transparency source is connected</td></tr></tbody></table>
+  </details>
+</section>
+
+<section id="console">
+  <p class="eyebrow">Live operations</p>
+  <div class="console">
+    <div class="bar"><span class="dot dot1"></span><span class="dot dot2"></span><span class="dot dot3"></span>
+      <span class="title">agent://discovery / live console</span>
+      <span class="stat paused">PAUSED</span></div>
+    <div class="body" id="consolebody"></div>
+  </div>
+</section>
+
+<section id="cluster">
+  <p class="eyebrow">Agent memory cluster</p>
+  <div class="clusterpanel">
+    <div class="searchrow">
+      <input id="clsearch" type="search" placeholder="Search name, market, niche, or domain" autocomplete="off">
+      <div class="legend">
+        <span class="lg"><span class="sw" style="background:var(--brand)"></span>Has website (32)</span>
+        <span class="lg"><span class="sw" style="background:var(--warn)"></span>No website (6)</span>
+        <span class="lg">Node size = opportunity score</span>
+      </div>
+      <div class="dropdown" id="dropdown"></div>
+    </div>
+    
+<svg class="cluster" id="clustersvg" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet">
+  <line class="edge" x1="270" y1="260" x2="365" y2="260"/><line class="edge" x1="270" y1="260" x2="337" y2="315"/><line class="edge" x1="270" y1="260" x2="270" y2="338"/><line class="edge" x1="270" y1="260" x2="203" y2="315"/><line class="edge" x1="270" y1="260" x2="175" y2="260"/><line class="edge" x1="270" y1="260" x2="203" y2="205"/><line class="edge" x1="270" y1="260" x2="270" y2="182"/><line class="edge" x1="270" y1="260" x2="337" y2="205"/><line class="edge" x1="270" y1="260" x2="420" y2="305"/><line class="edge" x1="270" y1="260" x2="367" y2="364"/><line class="edge" x1="270" y1="260" x2="283" y2="391"/><line class="edge" x1="270" y1="260" x2="194" y2="376"/><line class="edge" x1="270" y1="260" x2="130" y2="324"/><line class="edge" x1="270" y1="260" x2="110" y2="252"/><line class="edge" x1="270" y1="260" x2="141" y2="182"/><line class="edge" x1="270" y1="260" x2="213" y2="137"/><line class="edge" x1="270" y1="260" x2="303" y2="132"/><line class="edge" x1="270" y1="260" x2="382" y2="167"/><line class="edge" x1="270" y1="260" x2="426" y2="231"/><line class="edge" x1="730" y1="260" x2="825" y2="260"/><line class="edge" x1="730" y1="260" x2="797" y2="315"/><line class="edge" x1="730" y1="260" x2="730" y2="338"/><line class="edge" x1="730" y1="260" x2="663" y2="315"/><line class="edge" x1="730" y1="260" x2="635" y2="260"/><line class="edge" x1="730" y1="260" x2="663" y2="205"/><line class="edge" x1="730" y1="260" x2="730" y2="182"/><line class="edge" x1="730" y1="260" x2="797" y2="205"/><line class="edge" x1="730" y1="260" x2="880" y2="305"/><line class="edge" x1="730" y1="260" x2="827" y2="364"/><line class="edge" x1="730" y1="260" x2="743" y2="391"/><line class="edge" x1="730" y1="260" x2="654" y2="376"/><line class="edge" x1="730" y1="260" x2="590" y2="324"/><line class="edge" x1="730" y1="260" x2="570" y2="252"/><line class="edge" x1="730" y1="260" x2="601" y2="182"/><line class="edge" x1="730" y1="260" x2="673" y2="137"/><line class="edge" x1="730" y1="260" x2="763" y2="132"/><line class="edge" x1="730" y1="260" x2="842" y2="167"/><line class="edge" x1="730" y1="260" x2="886" y2="231"/>
+  <g><circle class="hubcore" cx="270" cy="260" r="34"/><text class="hubn" x="270" y="264" text-anchor="middle">19</text><text class="hublbl" x="270" y="214" text-anchor="middle">Car wash</text></g><g><circle class="hubcore" cx="730" cy="260" r="34"/><text class="hubn" x="730" y="264" text-anchor="middle">19</text><text class="hublbl" x="730" y="214" text-anchor="middle">Coffee shop</text></g>
+  <circle class="node n-site" data-key="palmscarwash.com" cx="365" cy="260" r="13"><title>Palms Car Wash</title></circle><circle class="node n-site" data-key="surfthruexpress.com" cx="337" cy="315" r="13"><title>Surf Thru Express Car Wash</title></circle><circle class="node n-site" data-key="finishlinewash.com" cx="270" cy="338" r="13"><title>The Finish Line Car Wash</title></circle><circle class="node n-site" data-key="gocarwash.com" cx="203" cy="315" r="12"><title>GO Car Wash</title></circle><circle class="node n-site" data-key="jurassiccarwash.com" cx="175" cy="260" r="12"><title>Jurassic Car Wash - Congress</title></circle><circle class="node n-site" data-key="mistercarwash.com" cx="203" cy="205" r="12"><title>Mister Car Wash</title></circle><circle class="node n-site" data-key="nicencleanatx.com" cx="270" cy="182" r="12"><title>Nice-N-Clean</title></circle><circle class="node n-site" data-key="universitycw.com" cx="337" cy="205" r="12"><title>University Car Wash &amp; Vehicle Inspections</title></circle><circle class="node n-site" data-key="washarooatx.com" cx="420" cy="305" r="12"><title>Washaroo Hand Car Wash - East Austin</title></circle><circle class="node n-site" data-key="clean-o-matic.com" cx="367" cy="364" r="11"><title>Eureka Car Wash</title></circle><circle class="node n-site" data-key="completeautodetail.com" cx="283" cy="391" r="11"><title>Complete Auto Detail &amp; Car Wash</title></circle><circle class="node n-site" data-key="sudsdeluxe.com" cx="194" cy="376" r="11"><title>Suds Deluxe Car Wash</title></circle><circle class="node n-site" data-key="washshop.com" cx="130" cy="324" r="11"><title>The Wash Shop</title></circle><circle class="node n-site" data-key="whitewatercw.com" cx="110" cy="252" r="11"><title>WhiteWater Express Car Wash</title></circle><circle class="node n-nosite" data-key="barton-springs-car-wash-500-s-lamar-blvd" cx="141" cy="182" r="10"><title>Barton Springs Car Wash</title></circle><circle class="node n-nosite" data-key="king-of-the-road-car-wash-5423-cameron-rd" cx="213" cy="137" r="10"><title>King Of The Road Car Wash</title></circle><circle class="node n-nosite" data-key="family-car-wash-1112-w-koenig-ln" cx="303" cy="132" r="9"><title>Family Car Wash</title></circle><circle class="node n-nosite" data-key="the-carwash-at-mlk-3223-e-martin-luther-king-jr-blvd" cx="382" cy="167" r="9"><title>The Carwash at MLK</title></circle><circle class="node n-nosite" data-key="laserwash-400-s-congress-ave" cx="426" cy="231" r="8"><title>Laserwash</title></circle><circle class="node n-site" data-key="blacksheepcoffee.co.uk" cx="825" cy="260" r="12"><title>Black Sheep Coffee (6th &amp; Guadalupe)</title></circle><circle class="node n-site" data-key="houndstoothcoffee.com" cx="797" cy="315" r="12"><title>Houndstooth Coffee</title></circle><circle class="node n-site" data-key="idlewildcoffee.com" cx="730" cy="338" r="12"><title>Idlewild Coffee</title></circle><circle class="node n-site" data-key="blkcatcoffee.com" cx="663" cy="315" r="11"><title>Black Cat Coffee</title></circle><circle class="node n-site" data-key="cafecremeaustin.com" cx="635" cy="260" r="11"><title>Cafe Creme - Downtown</title></circle><circle class="node n-site" data-key="clubroomatx.com" cx="663" cy="205" r="11"><title>Clubroom Coffee + Cocktails</title></circle><circle class="node n-site" data-key="joscoffee.com" cx="730" cy="182" r="11"><title>Jo&#39;s Coffee - Sixth &amp; Lavaca</title></circle><circle class="node n-site" data-key="siphausatx.com" cx="797" cy="205" r="11"><title>Sip Haus - Austin</title></circle><circle class="node n-site" data-key="blackfoxcoffee.com" cx="880" cy="305" r="10"><title>Black Fox Coffee</title></circle><circle class="node n-site" data-key="cuveecoffee.com" cx="827" cy="364" r="10"><title>Cuvee Coffee &amp; Bar</title></circle><circle class="node n-site" data-key="daydreamer.coffee" cx="743" cy="391" r="10"><title>Daydreamer Coffee</title></circle><circle class="node n-site" data-key="marriott.com" cx="654" cy="376" r="10"><title>Morningbird</title></circle><circle class="node n-site" data-key="cicciobomba.com" cx="590" cy="324" r="9"><title>Ciccio Bomba - Scarborough</title></circle><circle class="node n-site" data-key="fleetcoffee.com" cx="570" cy="252" r="9"><title>Fleet Coffee</title></circle><circle class="node n-site" data-key="floracoffee.co" cx="601" cy="182" r="9"><title>Flora Coffee &amp; Culture</title></circle><circle class="node n-site" data-key="gramortx.com" cx="673" cy="137" r="9"><title>Gra Mor</title></circle><circle class="node n-site" data-key="klerjecoffee.com" cx="763" cy="132" r="9"><title>Klerje Coffee</title></circle><circle class="node n-site" data-key="linktr.ee/trippybuckcoffee" cx="842" cy="167" r="9"><title>Trippy Buck Coffee</title></circle><circle class="node n-nosite" data-key="cielito-lindo-cafe-411-brazos-st-apt-101" cx="886" cy="231" r="6"><title>Cielito Lindo Cafe</title></circle>
+</svg>
+  </div>
+</section>
+
+<section id="outbound">
+  <p class="eyebrow">Outbound</p>
+  <div class="gatehead blocked">
+    SEND GATE: BLOCKED. Nothing sends until every preflight check passes and a human approves each draft.
+  </div>
+  <div class="grid2">
+    <div class="panel funnel"><h3>Pipeline funnel</h3>
+      <div class="frow"><span>Discovered</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">38</span></div><div class="frow"><span>Contactable by phone</span><div class="track"><div class="fill" style="width:66%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">25</span></div><div class="frow"><span>Email verified</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">0</span></div><div class="frow"><span>Drafted</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">0</span></div><div class="frow"><span>Human approved</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">0</span></div><div class="frow"><span>Sent</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">0</span></div><div class="frow"><span>Replied</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val" style="font-variant-numeric:tabular-nums;text-align:right;font-weight:600">0</span></div>
+    </div>
+    <div class="panel"><h3>Draft queue</h3>
+      <div class="emptycard"><b>No drafts exist.</b> Drafting is intentionally held: there are 0 verified recipient addresses and the send gate is failing. Fix the blockers in Command Readiness first.</div>
+      <h3 style="margin-top:16px">Preflight output (verbatim)</h3>
+      <pre class="gate">[FAIL] Sending domain configured: config/outreach.json does not exist.
+       unblock: Create config/outreach.json with sending_domain (never the primary agency domain), mailing_address, unsubscribe_url.
+[FAIL] CAN-SPAM mailing address: No physical mailing address on file for the email footer.
+       unblock: Set mailing_address in config/outreach.json.
+[FAIL] Unsubscribe path: No working unsubscribe path configured.
+       unblock: Set unsubscribe_url in config/outreach.json.
+[FAIL] At least one verified recipient: 0 verified email(s) in data/leads/verified-emails.csv. Enrichment against business websites is currently blocked by the network egress policy.
+       unblock: Verify addresses against a real source (site scrape once egress allows, or a verified lead-tool export). Never construct addresses from patterns.
+[FAIL] Human-approved draft queue: No approved drafts. Every send requires explicit human approval first.
+       unblock: Approve drafts into data/leads/approved-drafts.json. There is no auto-send path.
+
+SEND GATE: BLOCKED (0 pass, 5 fail)</pre>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">Generated 2026-08-18T18:22:28.736Z by dashboard.mjs. Regenerate: <code>node dashboard.mjs</code>. Data window: 2 CSV file(s), 2 recorded run(s). Auto-refresh every 45s, paused while the dossier is open or a search is active.</footer>
+</main>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-hidden="true"><div class="inner" id="drawerinner"></div></aside>
+
+<script>
+var DATA = {"leads":[{"key":"palmscarwash.com","name":"Palms Car Wash","niche":"Car wash","market":"Austin, TX","rating":4.5,"phone":"(512) 623-2100","website":"http://www.palmscarwash.com/","domain":"palmscarwash.com","locations":[{"address":"1711 E Oltorf St","city":"Austin","state":"TX","zip":"78741","label":"Palms Car Wash (Oltorf)"},{"address":"6811 Brodie Ln","city":"Austin","state":"TX","zip":"78745","label":"Palms Car Wash (Brodie)"}],"score":70,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"palmscarwash.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 623-2100"},{"label":"Multiple locations on one domain","pts":10,"max":10,"note":"2 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.5 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"surfthruexpress.com","name":"Surf Thru Express Car Wash","niche":"Car wash","market":"Austin, TX","rating":3.3,"phone":"(512) 382-1159","website":"https://www.surfthruexpress.com/","domain":"surfthruexpress.com","locations":[{"address":"6400 E Ben White Blvd","city":"Austin","state":"TX","zip":"78741","label":"Surf Thru Express Car Wash"}],"score":70,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"surfthruexpress.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 382-1159"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":30,"max":30,"note":"3.3 (3.9 or lower: visible reputation gap, strongest local-SEO opening)"}],"contactStatus":"Phone only"},{"key":"finishlinewash.com","name":"The Finish Line Car Wash","niche":"Car wash","market":"Austin, TX","rating":3.5,"phone":"(512) 328-9274","website":"http://www.finishlinewash.com/","domain":"finishlinewash.com","locations":[{"address":"2900 Bee Caves Rd","city":"Austin","state":"TX","zip":"78746","label":"The Finish Line Car Wash"}],"score":70,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"finishlinewash.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 328-9274"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":30,"max":30,"note":"3.5 (3.9 or lower: visible reputation gap, strongest local-SEO opening)"}],"contactStatus":"Phone only"},{"key":"blacksheepcoffee.co.uk","name":"Black Sheep Coffee (6th & Guadalupe)","niche":"Coffee shop","market":"Austin, TX","rating":4.4,"phone":"(737) 420-2504","website":"https://blacksheepcoffee.co.uk/","domain":"blacksheepcoffee.co.uk","locations":[{"address":"600 Guadalupe St","city":"Austin","state":"TX","zip":"78701","label":"Black Sheep Coffee (6th & Guadalupe)"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"blacksheepcoffee.co.uk"},{"label":"Has a phone number","pts":15,"max":15,"note":"(737) 420-2504"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.4 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"gocarwash.com","name":"GO Car Wash","niche":"Car wash","market":"Austin, TX","rating":4.3,"phone":"(512) 893-4484","website":"https://gocarwash.com/location/cannon/","domain":"gocarwash.com","locations":[{"address":"1021 W William Cannon Dr","city":"Austin","state":"TX","zip":"78745","label":"GO Car Wash"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"gocarwash.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 893-4484"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.3 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"houndstoothcoffee.com","name":"Houndstooth Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.5,"phone":"(512) 394-6051","website":"http://www.houndstoothcoffee.com/","domain":"houndstoothcoffee.com","locations":[{"address":"401 Congress Ave #100c","city":"Austin","state":"TX","zip":"78701","label":"Houndstooth Coffee"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"houndstoothcoffee.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 394-6051"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.5 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"idlewildcoffee.com","name":"Idlewild Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.8,"phone":"(512) 804-0472","website":"http://idlewildcoffee.com/","domain":"idlewildcoffee.com","locations":[{"address":"1400 Lavaca St","city":"Austin","state":"TX","zip":"78701","label":"Idlewild Coffee (Lavaca)"},{"address":"824 W 12th St","city":"Austin","state":"TX","zip":"78701","label":"Idlewild Coffee (W 12th)"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"idlewildcoffee.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 804-0472"},{"label":"Multiple locations on one domain","pts":10,"max":10,"note":"2 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.8 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"jurassiccarwash.com","name":"Jurassic Car Wash - Congress","niche":"Car wash","market":"Austin, TX","rating":4.4,"phone":"(512) 240-2529","website":"https://www.jurassiccarwash.com/locations/south-congress","domain":"jurassiccarwash.com","locations":[{"address":"4809 S Congress Ave Unit A","city":"Austin","state":"TX","zip":"78745","label":"Jurassic Car Wash - Congress"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"jurassiccarwash.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 240-2529"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.4 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"mistercarwash.com","name":"Mister Car Wash","niche":"Car wash","market":"Austin, TX","rating":4.4,"phone":"(512) 451-4970","website":"https://mistercarwash.com/store/burnet/","domain":"mistercarwash.com","locations":[{"address":"5721 Burnet Rd","city":"Austin","state":"TX","zip":"78756","label":"Mister Car Wash"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"mistercarwash.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 451-4970"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.4 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"nicencleanatx.com","name":"Nice-N-Clean","niche":"Car wash","market":"Austin, TX","rating":4.5,"phone":"(512) 517-2778","website":"https://www.nicencleanatx.com/","domain":"nicencleanatx.com","locations":[{"address":"1201 E 11th St","city":"Austin","state":"TX","zip":"78702","label":"Nice-N-Clean"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"nicencleanatx.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 517-2778"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.5 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"universitycw.com","name":"University Car Wash & Vehicle Inspections","niche":"Car wash","market":"Austin, TX","rating":4.2,"phone":"(512) 533-9274","website":"https://universitycw.com/","domain":"universitycw.com","locations":[{"address":"3825 Guadalupe St","city":"Austin","state":"TX","zip":"78751","label":"University Car Wash & Vehicle Inspections"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"universitycw.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 533-9274"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.2 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"washarooatx.com","name":"Washaroo Hand Car Wash - East Austin","niche":"Car wash","market":"Austin, TX","rating":4.4,"phone":"(512) 394-6077","website":"https://www.washarooatx.com/","domain":"washarooatx.com","locations":[{"address":"2500 E 7th St","city":"Austin","state":"TX","zip":"78702","label":"Washaroo Hand Car Wash - East Austin"}],"score":60,"tier":"HOT","parts":[{"label":"Has a website","pts":25,"max":25,"note":"washarooatx.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 394-6077"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.4 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"clean-o-matic.com","name":"Eureka Car Wash","niche":"Car wash","market":"Austin, TX","rating":2.2,"phone":"","website":"http://www.clean-o-matic.com/","domain":"clean-o-matic.com","locations":[{"address":"2249 S Lamar Blvd","city":"Austin","state":"TX","zip":"78704","label":"Eureka Car Wash"}],"score":55,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"clean-o-matic.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":30,"max":30,"note":"2.2 (3.9 or lower: visible reputation gap, strongest local-SEO opening)"}],"contactStatus":"No verified contact"},{"key":"blkcatcoffee.com","name":"Black Cat Coffee","niche":"Coffee shop","market":"Austin, TX","rating":5,"phone":"(650) 640-6906","website":"https://blkcatcoffee.com/","domain":"blkcatcoffee.com","locations":[{"address":"603 W Live Oak St","city":"Austin","state":"TX","zip":"78704","label":"Black Cat Coffee"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"blkcatcoffee.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(650) 640-6906"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"5 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"cafecremeaustin.com","name":"Cafe Creme - Downtown","niche":"Coffee shop","market":"Austin, TX","rating":4.7,"phone":"(512) 730-0377","website":"https://cafecremeaustin.com/locations/downtown","domain":"cafecremeaustin.com","locations":[{"address":"710 W Cesar Chavez St","city":"Austin","state":"TX","zip":"78701","label":"Cafe Creme - Downtown"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"cafecremeaustin.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 730-0377"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.7 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"clubroomatx.com","name":"Clubroom Coffee + Cocktails","niche":"Coffee shop","market":"Austin, TX","rating":5,"phone":"(512) 300-0455","website":"https://www.clubroomatx.com/","domain":"clubroomatx.com","locations":[{"address":"610 Guadalupe St","city":"Austin","state":"TX","zip":"78701","label":"Clubroom Coffee + Cocktails"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"clubroomatx.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 300-0455"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"5 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"completeautodetail.com","name":"Complete Auto Detail & Car Wash","niche":"Car wash","market":"Austin, TX","rating":4.6,"phone":"(512) 436-8222","website":"https://www.completeautodetail.com/","domain":"completeautodetail.com","locations":[{"address":"1514 W 5th St","city":"Austin","state":"TX","zip":"78703","label":"Complete Auto Detail & Car Wash"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"completeautodetail.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 436-8222"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.6 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"joscoffee.com","name":"Jo's Coffee - Sixth & Lavaca","niche":"Coffee shop","market":"Austin, TX","rating":5,"phone":"(737) 263-4904","website":"https://www.joscoffee.com/sixth-and-lavaca","domain":"joscoffee.com","locations":[{"address":"221 W 6th St","city":"Austin","state":"TX","zip":"78701","label":"Jo's Coffee - Sixth & Lavaca"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"joscoffee.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(737) 263-4904"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"5 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"siphausatx.com","name":"Sip Haus - Austin","niche":"Coffee shop","market":"Austin, TX","rating":4.8,"phone":"(512) 888-6595","website":"http://siphausatx.com/","domain":"siphausatx.com","locations":[{"address":"715 Red River St","city":"Austin","state":"TX","zip":"78701","label":"Sip Haus - Austin"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"siphausatx.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 888-6595"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.8 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"sudsdeluxe.com","name":"Suds Deluxe Car Wash","niche":"Car wash","market":"Austin, TX","rating":4.8,"phone":"(737) 328-1947","website":"https://www.sudsdeluxe.com/","domain":"sudsdeluxe.com","locations":[{"address":"820 E Anderson Ln","city":"Austin","state":"TX","zip":"78752","label":"Suds Deluxe Car Wash"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"sudsdeluxe.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(737) 328-1947"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.8 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"washshop.com","name":"The Wash Shop","niche":"Car wash","market":"Austin, TX","rating":4.7,"phone":"(512) 451-2696","website":"https://washshop.com/guadalupe-austin-tx/","domain":"washshop.com","locations":[{"address":"3120 Guadalupe St","city":"Austin","state":"TX","zip":"78705","label":"The Wash Shop"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"washshop.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 451-2696"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.7 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"whitewatercw.com","name":"WhiteWater Express Car Wash","niche":"Car wash","market":"Austin, TX","rating":4.9,"phone":"(512) 670-8553","website":"https://whitewatercw.com/locations/austin-menchaca","domain":"whitewatercw.com","locations":[{"address":"9617 Menchaca Rd","city":"Austin","state":"TX","zip":"78748","label":"WhiteWater Express Car Wash"}],"score":50,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"whitewatercw.com"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 670-8553"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.9 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"Phone only"},{"key":"barton-springs-car-wash-500-s-lamar-blvd","name":"Barton Springs Car Wash","niche":"Car wash","market":"Austin, TX","rating":3.7,"phone":"(512) 236-9274","website":"","domain":"","locations":[{"address":"500 S Lamar Blvd","city":"Austin","state":"TX","zip":"78704","label":"Barton Springs Car Wash"}],"score":45,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":0,"max":25,"note":"no website on file"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 236-9274"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":30,"max":30,"note":"3.7 (3.9 or lower: visible reputation gap, strongest local-SEO opening)"}],"contactStatus":"Phone only"},{"key":"blackfoxcoffee.com","name":"Black Fox Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.5,"phone":"","website":"https://www.blackfoxcoffee.com/","domain":"blackfoxcoffee.com","locations":[{"address":"323 W 6th St","city":"Austin","state":"TX","zip":"78703","label":"Black Fox Coffee"}],"score":45,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"blackfoxcoffee.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.5 (4.0 to 4.5: established but improvable)"}],"contactStatus":"No verified contact"},{"key":"cuveecoffee.com","name":"Cuvee Coffee & Bar","niche":"Coffee shop","market":"Austin, TX","rating":4.3,"phone":"","website":"https://www.cuveecoffee.com/","domain":"cuveecoffee.com","locations":[{"address":"48 East Ave","city":"Austin","state":"TX","zip":"78701","label":"Cuvee Coffee & Bar"}],"score":45,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"cuveecoffee.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.3 (4.0 to 4.5: established but improvable)"}],"contactStatus":"No verified contact"},{"key":"daydreamer.coffee","name":"Daydreamer Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.5,"phone":"","website":"https://daydreamer.coffee/","domain":"daydreamer.coffee","locations":[{"address":"80 Rainey St","city":"Austin","state":"TX","zip":"78701","label":"Daydreamer Coffee"}],"score":45,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"daydreamer.coffee"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.5 (4.0 to 4.5: established but improvable)"}],"contactStatus":"No verified contact"},{"key":"king-of-the-road-car-wash-5423-cameron-rd","name":"King Of The Road Car Wash","niche":"Car wash","market":"Austin, TX","rating":3.8,"phone":"(512) 217-6221","website":"","domain":"","locations":[{"address":"5423 Cameron Rd","city":"Austin","state":"TX","zip":"78723","label":"King Of The Road Car Wash"}],"score":45,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":0,"max":25,"note":"no website on file"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 217-6221"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":30,"max":30,"note":"3.8 (3.9 or lower: visible reputation gap, strongest local-SEO opening)"}],"contactStatus":"Phone only"},{"key":"marriott.com","name":"Morningbird","niche":"Coffee shop","market":"Austin, TX","rating":4.5,"phone":"","website":"https://www.marriott.com/en-us/hotels/ausbr-downright-austin-a-renaissance-hotel/dining/","domain":"marriott.com","locations":[{"address":"613 1/2 E 11th St","city":"Austin","state":"TX","zip":"78701","label":"Morningbird"}],"score":45,"tier":"QUALIFIED","parts":[{"label":"Has a website","pts":25,"max":25,"note":"marriott.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.5 (4.0 to 4.5: established but improvable)"}],"contactStatus":"No verified contact"},{"key":"cicciobomba.com","name":"Ciccio Bomba - Scarborough","niche":"Coffee shop","market":"Austin, TX","rating":4.6,"phone":"","website":"https://www.cicciobomba.com/","domain":"cicciobomba.com","locations":[{"address":"101 W 6th St","city":"Austin","state":"TX","zip":"78701","label":"Ciccio Bomba - Scarborough"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":25,"max":25,"note":"cicciobomba.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.6 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"},{"key":"family-car-wash-1112-w-koenig-ln","name":"Family Car Wash","niche":"Car wash","market":"Austin, TX","rating":4,"phone":"(512) 450-8093","website":"","domain":"","locations":[{"address":"1112 W Koenig Ln","city":"Austin","state":"TX","zip":"78756","label":"Family Car Wash"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":0,"max":25,"note":"no website on file"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 450-8093"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"fleetcoffee.com","name":"Fleet Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.9,"phone":"","website":"https://www.fleetcoffee.com/","domain":"fleetcoffee.com","locations":[{"address":"88 Rainey St","city":"Austin","state":"TX","zip":"78701","label":"Fleet Coffee"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":25,"max":25,"note":"fleetcoffee.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.9 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"},{"key":"floracoffee.co","name":"Flora Coffee & Culture","niche":"Coffee shop","market":"Austin, TX","rating":4.9,"phone":"","website":"http://floracoffee.co/","domain":"floracoffee.co","locations":[{"address":"3300 W Anderson Ln Ste 300","city":"Austin","state":"TX","zip":"78757","label":"Flora Coffee & Culture"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":25,"max":25,"note":"floracoffee.co"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.9 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"},{"key":"gramortx.com","name":"Gra Mor","niche":"Coffee shop","market":"Austin, TX","rating":4.6,"phone":"","website":"https://www.gramortx.com/","domain":"gramortx.com","locations":[{"address":"200 E 6th St","city":"Austin","state":"TX","zip":"78701","label":"Gra Mor"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":25,"max":25,"note":"gramortx.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.6 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"},{"key":"klerjecoffee.com","name":"Klerje Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.8,"phone":"","website":"https://www.klerjecoffee.com/","domain":"klerjecoffee.com","locations":[{"address":"1614 E 6th St Apt 112","city":"Austin","state":"TX","zip":"78702","label":"Klerje Coffee"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":25,"max":25,"note":"klerjecoffee.com"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.8 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"},{"key":"the-carwash-at-mlk-3223-e-martin-luther-king-jr-blvd","name":"The Carwash at MLK","niche":"Car wash","market":"Austin, TX","rating":4.1,"phone":"(512) 730-1530","website":"","domain":"","locations":[{"address":"3223 E Martin Luther King Jr Blvd","city":"Austin","state":"TX","zip":"78721","label":"The Carwash at MLK"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":0,"max":25,"note":"no website on file"},{"label":"Has a phone number","pts":15,"max":15,"note":"(512) 730-1530"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":20,"max":30,"note":"4.1 (4.0 to 4.5: established but improvable)"}],"contactStatus":"Phone only"},{"key":"linktr.ee/trippybuckcoffee","name":"Trippy Buck Coffee","niche":"Coffee shop","market":"Austin, TX","rating":4.9,"phone":"","website":"https://linktr.ee/TrippyBuckCoffee","domain":"linktr.ee/trippybuckcoffee","locations":[{"address":"720 Brazos St","city":"Austin","state":"TX","zip":"78701","label":"Trippy Buck Coffee"}],"score":35,"tier":"WATCH","parts":[{"label":"Has a website","pts":25,"max":25,"note":"linktr.ee/trippybuckcoffee"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"4.9 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"},{"key":"laserwash-400-s-congress-ave","name":"Laserwash","niche":"Car wash","market":"Austin, TX","rating":2.9,"phone":"","website":"","domain":"","locations":[{"address":"400 S Congress Ave","city":"Austin","state":"TX","zip":"78704","label":"Laserwash"}],"score":30,"tier":"WATCH","parts":[{"label":"Has a website","pts":0,"max":25,"note":"no website on file"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":30,"max":30,"note":"2.9 (3.9 or lower: visible reputation gap, strongest local-SEO opening)"}],"contactStatus":"No verified contact"},{"key":"cielito-lindo-cafe-411-brazos-st-apt-101","name":"Cielito Lindo Cafe","niche":"Coffee shop","market":"Austin, TX","rating":5,"phone":"","website":"","domain":"","locations":[{"address":"411 Brazos St APT 101","city":"Austin","state":"TX","zip":"78701","label":"Cielito Lindo Cafe"}],"score":10,"tier":"WATCH","parts":[{"label":"Has a website","pts":0,"max":25,"note":"no website on file"},{"label":"Has a phone number","pts":0,"max":15,"note":"no phone on file"},{"label":"Multiple locations on one domain","pts":0,"max":10,"note":"1 location(s)"},{"label":"Google rating band","pts":10,"max":30,"note":"5 (4.6 to 5.0: strong reputation, softer opening)"}],"contactStatus":"No verified contact"}],"unmeasured":[{"signal":"Keyword positions page 2 to 5","activates_when":"data/leads/rank-data.csv exists with columns domain,keyword,position"},{"signal":"Review volume","activates_when":"review counts are captured at discovery time (not present in current CSVs)"},{"signal":"Core Web Vitals / LCP","activates_when":"data/leads/cwv-data.csv exists with columns domain,lcp_ms,cwv_pass"},{"signal":"Title/meta/schema/sitemap audit","activates_when":"site crawling is possible (currently blocked by network egress policy)"},{"signal":"Running paid ads on unranked terms","activates_when":"an ads transparency source is connected"}],"max":80,"consoleLines":[{"t":"cmd","text":"discovery run 2026-08-18 via google-maps-mcp (Places API)"},{"t":"ok","text":"query: coffee shops in Austin, TX (downtown center, 15km radius)"},{"t":"ok","text":"20 results written to austin-coffee-shops.csv"},{"t":"info","text":"Place details fetched for all 20 results (phone, website, hours)."},{"t":"info","text":"Run clock time was not recorded; date only."},{"t":"cmd","text":"discovery run 2026-08-18 via google-maps-mcp (Places API)"},{"t":"ok","text":"query: car wash in Austin, TX (downtown center, 25km radius)"},{"t":"ok","text":"20 results written to austin-car-washes.csv"},{"t":"info","text":"Place details fetched for all 20 results (phone, website, hours)."},{"t":"err","text":"Email enrichment attempted on 15 unique domains: all blocked by the environment network egress policy (EGRESS_BLOCKED)."},{"t":"info","text":"Run clock time was not recorded; date only."},{"t":"cmd","text":"outreach preflight"},{"t":"err","text":"send gate BLOCKED (5 failing precondition(s))"}]};
+var byKey = {}; DATA.leads.forEach(function(l){ byKey[l.key] = l; });
+
+/* ---- drawer ---- */
+var scrim = document.getElementById("scrim"), drawer = document.getElementById("drawer"), dinner = document.getElementById("drawerinner");
+function escH(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function openDrawer(key){
+  var l = byKey[key]; if(!l) return;
+  var h = '<button class="close" id="dclose">Close</button>';
+  h += '<div class="sec" style="border:0;padding-top:0;margin-top:0">' + escH(l.niche) + ' \u00B7 ' + escH(l.market) + '</div>';
+  h += '<h3>' + escH(l.name) + '</h3>';
+  h += '<span class="pill ' + escH(l.tier) + '">' + escH(l.tier) + '</span>';
+  h += '<div class="big" style="margin-top:14px">' + l.score + '<span style="font-size:16px;color:#8fb5af"> / ' + DATA.max + '</span></div>';
+  h += '<div class="sec">Score math</div><table>';
+  l.parts.forEach(function(p){ h += '<tr><td>' + escH(p.label) + '</td><td style="text-align:right;font-variant-numeric:tabular-nums">+' + p.pts + ' / ' + p.max + '</td><td>' + escH(p.note) + '</td></tr>'; });
+  h += '<tr><td><b style="color:#fff">Total</b></td><td style="text-align:right"><b style="color:#fff">' + l.score + '</b></td><td></td></tr></table>';
+  h += '<div class="sec">Contact</div><table>';
+  h += '<tr><td>Phone</td><td>' + (l.phone ? '<a href="tel:' + escH(l.phone.replace(/[^+\d]/g,"")) + '">' + escH(l.phone) + '</a>' : 'none on file') + '</td></tr>';
+  h += '<tr><td>Website</td><td>' + (l.website ? '<a href="' + escH(l.website) + '" target="_blank" rel="noopener">' + escH(l.domain) + '</a>' : 'none on file') + '</td></tr>';
+  h += '<tr><td>Email</td><td>No verified address. Pattern guesses are never used.</td></tr>';
+  h += '<tr><td>Status</td><td>' + escH(l.contactStatus) + '</td></tr></table>';
+  h += '<div class="sec">Locations (' + l.locations.length + ')</div><ul>';
+  l.locations.forEach(function(x){ h += '<li>' + escH(x.address) + ', ' + escH(x.city) + ', ' + escH(x.state) + ' ' + escH(x.zip) + '</li>'; });
+  h += '</ul>';
+  h += '<div class="sec">Keyword positions</div><p style="font-size:13px;color:#cfe0dd">No rank data source connected yet. Add data/leads/rank-data.csv to populate this and activate rank scoring.</p>';
+  h += '<div class="sec">SEO signals awaiting a source</div><ul>';
+  DATA.unmeasured.forEach(function(u){ h += '<li>' + escH(u.signal) + '</li>'; });
+  h += '</ul>';
+  h += '<div class="sec">Outreach history</div><p style="font-size:13px;color:#cfe0dd">None. The send gate is blocked and no drafts exist for this account.</p>';
+  h += '<div class="sec">Drafted email</div><p style="font-size:13px;color:#cfe0dd">No draft exists.</p>';
+  dinner.innerHTML = h;
+  drawer.classList.add("on"); scrim.classList.add("on"); drawer.setAttribute("aria-hidden","false");
+  document.getElementById("dclose").addEventListener("click", closeDrawer);
+}
+function closeDrawer(){ drawer.classList.remove("on"); scrim.classList.remove("on"); drawer.setAttribute("aria-hidden","true"); }
+scrim.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeDrawer(); });
+document.querySelectorAll("#oppstable tbody tr").forEach(function(tr){ tr.addEventListener("click", function(){ openDrawer(tr.dataset.key); }); });
+document.querySelectorAll("[data-open]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); openDrawer(b.dataset.open); }); });
+document.querySelectorAll("circle.node").forEach(function(c){ c.addEventListener("click", function(){ openDrawer(c.dataset.key); }); });
+
+/* ---- sorting ---- */
+var table = document.getElementById("oppstable");
+if (table) {
+  var ths = table.querySelectorAll("thead th");
+  ths.forEach(function(th, idx){
+    if (!th.dataset.type) return;
+    th.addEventListener("click", function(){
+      var dir = th.dataset.dir === "asc" ? "desc" : "asc";
+      ths.forEach(function(t){ t.dataset.dir = ""; var d = t.querySelector(".dir"); if(d) d.textContent = ""; });
+      th.dataset.dir = dir; th.querySelector(".dir").textContent = dir === "asc" ? "\u25B2" : "\u25BC";
+      var tbody = table.querySelector("tbody");
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+      rows.sort(function(a, b){
+        var ca = a.children[idx], cb = b.children[idx];
+        var va = ca.dataset.v !== undefined ? parseFloat(ca.dataset.v) : ca.textContent.trim();
+        var vb = cb.dataset.v !== undefined ? parseFloat(cb.dataset.v) : cb.textContent.trim();
+        if (th.dataset.type === "num") { va = parseFloat(String(va).replace(/[^\d.\-]/g,"")) || 0; vb = parseFloat(String(vb).replace(/[^\d.\-]/g,"")) || 0; return dir === "asc" ? va - vb : vb - va; }
+        return dir === "asc" ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      });
+      rows.forEach(function(r){ tbody.appendChild(r); });
+    });
+  });
+}
+
+/* ---- search: table + cluster + dropdown ---- */
+var search = document.getElementById("clsearch"), dropdown = document.getElementById("dropdown"), svg = document.getElementById("clustersvg");
+function runSearch(){
+  var q = search.value.trim().toLowerCase();
+  var hits = [];
+  DATA.leads.forEach(function(l){
+    var hay = (l.name + " " + l.market + " " + l.niche + " " + l.domain).toLowerCase();
+    if (q && hay.indexOf(q) !== -1) hits.push(l);
+  });
+  if (svg) {
+    svg.classList.toggle("searching", Boolean(q));
+    svg.querySelectorAll("circle.node").forEach(function(c){
+      c.classList.toggle("hit", Boolean(q) && hits.some(function(h){ return h.key === c.dataset.key; }));
+    });
+  }
+  if (table) {
+    table.querySelectorAll("tbody tr").forEach(function(tr){
+      tr.style.display = (!q || hits.some(function(h){ return h.key === tr.dataset.key; })) ? "" : "none";
+    });
+  }
+  if (q && hits.length) {
+    dropdown.innerHTML = hits.slice(0, 8).map(function(h){
+      return '<div class="dd" data-key="' + escH(h.key) + '"><span>' + escH(h.name) + '</span><span class="m">' + escH(h.niche) + ' \u00B7 score ' + h.score + '</span></div>';
+    }).join("");
+    dropdown.classList.add("on");
+    dropdown.querySelectorAll(".dd").forEach(function(d){ d.addEventListener("click", function(){ openDrawer(d.dataset.key); dropdown.classList.remove("on"); }); });
+  } else {
+    dropdown.classList.remove("on");
+    dropdown.innerHTML = "";
+  }
+}
+if (search) search.addEventListener("input", runSearch);
+
+/* ---- console typing (real log lines) ---- */
+var cbody = document.getElementById("consolebody");
+(function type(){
+  var lines = DATA.consoleLines, i = 0;
+  var caret = document.createElement("span"); caret.className = "caret";
+  function next(){
+    if (i >= lines.length) { cbody.appendChild(caret); return; }
+    var L = lines[i++];
+    var div = document.createElement("div"); div.className = "cl " + L.t; div.textContent = L.text;
+    cbody.appendChild(div);
+    setTimeout(next, L.t === "cmd" ? 420 : 170);
+  }
+  next();
+})();
+
+/* ---- guarded auto-refresh ---- */
+window.__alive = true;
+function maybeRefresh(){
+  if (drawer.classList.contains("on")) return false;
+  if (search && search.value.trim() !== "") return false;
+  location.reload();
+  return true;
+}
+window.maybeRefresh = maybeRefresh;
+setInterval(maybeRefresh, 45000);
+</script>
+</body></html>

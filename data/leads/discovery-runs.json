@@ -1,0 +1,29 @@
+[
+  {
+    "date": "2026-08-18",
+    "source": "google-maps-mcp (Places API)",
+    "query": "coffee shops in Austin, TX (downtown center, 15km radius)",
+    "results": 20,
+    "file": "austin-coffee-shops.csv",
+    "niche": "Coffee shop",
+    "market": "Austin, TX",
+    "notes": [
+      "Place details fetched for all 20 results (phone, website, hours).",
+      "Run clock time was not recorded; date only."
+    ]
+  },
+  {
+    "date": "2026-08-18",
+    "source": "google-maps-mcp (Places API)",
+    "query": "car wash in Austin, TX (downtown center, 25km radius)",
+    "results": 20,
+    "file": "austin-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Austin, TX",
+    "notes": [
+      "Place details fetched for all 20 results (phone, website, hours).",
+      "Email enrichment attempted on 15 unique domains: all blocked by the environment network egress policy (EGRESS_BLOCKED).",
+      "Run clock time was not recorded; date only."
+    ]
+  }
+]
