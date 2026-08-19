@@ -51,8 +51,10 @@ function normalizeDomain(url) {
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /* ---------------- load + dedupe ---------------- */
+const NON_LEAD_CSVS = new Set(["verified-emails.csv", "emails-found.csv", "rank-data.csv", "cwv-data.csv"]);
 const csvFiles = existsSync(LEADS_DIR)
-  ? readdirSync(LEADS_DIR).filter(f => f.endsWith(".csv") && f !== "verified-emails.csv")
+  ? readdirSync(LEADS_DIR).filter(f => f.endsWith(".csv") && !NON_LEAD_CSVS.has(f)
+      && readFileSync(join(LEADS_DIR, f), "utf8").split("\n")[0].includes("Name"))
   : [];
 
 const sources = [];
@@ -87,6 +89,15 @@ for (const file of csvFiles) {
 }
 const leads = [...byKey.values()];
 
+/* ---------------- emails (found + verified, keyed to leads) ---------------- */
+const emailsPath = join(LEADS_DIR, "emails-found.csv");
+const emailRows = existsSync(emailsPath) ? parseCSV(readFileSync(emailsPath, "utf8")) : [];
+const emailIndex = new Map();
+for (const e of emailRows) {
+  if (!emailIndex.has(e.key)) emailIndex.set(e.key, []);
+  emailIndex.get(e.key).push({ email: e.email, source: e.source, confidence: e.confidence });
+}
+
 /* ---------------- score (reproducible) ---------------- */
 for (const L of leads) {
   if (L.ratings.length > 1) L.rating = Math.round((L.ratings.reduce((a, b) => a + b, 0) / L.ratings.length) * 10) / 10;
@@ -102,8 +113,12 @@ for (const L of leads) {
   L.score = parts.reduce((a, p) => a + p.pts, 0);
   L.tier = L.score >= CFG.tiers.HOT ? "HOT" : L.score >= CFG.tiers.QUALIFIED ? "QUALIFIED" : "WATCH";
   L.status = "DISCOVERED";
-  L.contactStatus = L.phone ? "Phone only" : "No verified contact";
-  L.email = ""; // verified contacts only; none verified yet
+  L.emails = emailIndex.get(L.key) || [];
+  const hasVerifiedEmail = L.emails.some(e => e.confidence === "high");
+  L.contactStatus = hasVerifiedEmail && L.phone ? "Phone + email"
+    : hasVerifiedEmail ? "Email found"
+    : L.emails.length ? "Email (unconfirmed)"
+    : L.phone ? "Phone only" : "No verified contact";
 }
 leads.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
@@ -125,7 +140,7 @@ const kpi = {
   avgScore: leads.length ? Math.round(leads.reduce((a, l) => a + l.score, 0) / leads.length) : 0,
   phoneContactable: leads.filter(l => l.phone).length,
   withSite: leads.filter(l => l.website).length,
-  emailVerified: 0,
+  emailVerified: leads.filter(l => l.emails.some(e => e.confidence === "high")).length,
 };
 const goal = CFG.goal_qualified_leads || 100;
 const goalPct = Math.min(100, Math.round(((kpi.hot + kpi.qualified) / goal) * 100));
@@ -191,9 +206,9 @@ const blockers = [
     unblock: "node scripts/outreach-preflight.mjs (fix each FAIL line; create config/outreach.json)",
   },
   {
-    sev: "warn", name: "No verified recipient addresses",
-    missing: kpi.emailVerified + " of " + kpi.total + " leads have a verified email. Pattern-guessed addresses are never used.",
-    unblock: "Place a verified export at data/leads/verified-emails.csv (columns: domain,email,source), or unblock enrichment above.",
+    sev: "warn", name: kpi.emailVerified ? "Email coverage partial (" + kpi.emailVerified + " of " + kpi.total + ")" : "No verified recipient addresses",
+    missing: kpi.emailVerified + " of " + kpi.total + " leads have a published email (found via search index, recorded with source in data/leads/emails-found.csv). Pattern-guessed addresses are never used.",
+    unblock: "Grow coverage: allow outbound web in environment network settings and rerun enrichment, or add a verified lead-tool export to data/leads/emails-found.csv.",
   },
   {
     sev: "warn", name: "Keyword rank signals inactive (weight 0)",
@@ -394,7 +409,7 @@ const tableRows = leads.map(l => `
   <td>${esc(l.market)}</td>
   <td data-v="${l.rating ?? -1}">${l.rating != null ? esc(l.rating.toFixed(1)) : '<span class="mut">none</span>'}</td>
   <td>${l.domain ? `<a href="${esc(l.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(l.domain)}</a>` : '<span class="mut">no site</span>'}</td>
-  <td>${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^+\d]/g, ""))}" onclick="event.stopPropagation()">${esc(l.phone)}</a>` : '<span class="mut">none</span>'}</td>
+  <td>${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^+\d]/g, ""))}" onclick="event.stopPropagation()">${esc(l.phone)}</a>` : '<span class="mut">no phone</span>'}${l.emails.length ? `<div class="mut">${esc(l.emails[0].email)}</div>` : ""}</td>
   <td><span class="mut">${esc(l.contactStatus)}</span></td>
   <td><button class="btn" data-open="${esc(l.key)}">Dossier</button></td>
 </tr>`).join("");
@@ -422,7 +437,7 @@ const funnelStages = [
 ];
 
 const dataBlob = JSON.stringify({
-  leads: leads.map(l => ({ key: l.key, name: l.name, niche: l.niche, market: l.market, rating: l.rating, phone: l.phone, website: l.website, domain: l.domain, locations: l.locations, score: l.score, tier: l.tier, parts: l.scoreParts, contactStatus: l.contactStatus })),
+  leads: leads.map(l => ({ key: l.key, name: l.name, niche: l.niche, market: l.market, rating: l.rating, phone: l.phone, website: l.website, domain: l.domain, locations: l.locations, score: l.score, tier: l.tier, parts: l.scoreParts, contactStatus: l.contactStatus, emails: l.emails })),
   unmeasured: CFG.unmeasured_signals, max: CFG.max_score,
   consoleLines,
 }).replace(/</g, "\\u003c");
@@ -599,7 +614,9 @@ function openDrawer(key){
   h += '<div class="sec">Contact</div><table>';
   h += '<tr><td>Phone</td><td>' + (l.phone ? '<a href="tel:' + escH(l.phone.replace(/[^+\\d]/g,"")) + '">' + escH(l.phone) + '</a>' : 'none on file') + '</td></tr>';
   h += '<tr><td>Website</td><td>' + (l.website ? '<a href="' + escH(l.website) + '" target="_blank" rel="noopener">' + escH(l.domain) + '</a>' : 'none on file') + '</td></tr>';
-  h += '<tr><td>Email</td><td>No verified address. Pattern guesses are never used.</td></tr>';
+  h += '<tr><td>Email</td><td>' + (l.emails && l.emails.length
+    ? l.emails.map(function(e){ return escH(e.email) + '<br><span style="color:#8fb5af;font-size:11px">' + escH(e.confidence) + ' confidence: ' + escH(e.source) + '</span>'; }).join('<br>')
+    : 'No published address found. Pattern guesses are never used.') + '</td></tr>';
   h += '<tr><td>Status</td><td>' + escH(l.contactStatus) + '</td></tr></table>';
   h += '<div class="sec">Locations (' + l.locations.length + ')</div><ul>';
   l.locations.forEach(function(x){ h += '<li>' + escH(x.address) + ', ' + escH(x.city) + ', ' + escH(x.state) + ' ' + escH(x.zip) + '</li>'; });
