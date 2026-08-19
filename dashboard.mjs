@@ -301,7 +301,7 @@ nav.sub a:hover{border-color:var(--brand);color:var(--brand)}
 /* table */
 .tablewrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
 .tscroll{max-height:520px;overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:880px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:1020px}
 thead th{position:sticky;top:0;background:var(--dark);color:#dcebe8;font:700 10.5px/1.3 var(--ui);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:10px 12px;cursor:pointer;user-select:none;white-space:nowrap;z-index:5}
 thead th .dir{opacity:.7;font-size:9px;margin-left:4px}
 tbody td{padding:9px 12px;border-top:1px solid var(--rule);vertical-align:top}
@@ -409,7 +409,8 @@ const tableRows = leads.map(l => `
   <td>${esc(l.market)}</td>
   <td data-v="${l.rating ?? -1}">${l.rating != null ? esc(l.rating.toFixed(1)) : '<span class="mut">none</span>'}</td>
   <td>${l.domain ? `<a href="${esc(l.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(l.domain)}</a>` : '<span class="mut">no site</span>'}</td>
-  <td>${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^+\d]/g, ""))}" onclick="event.stopPropagation()">${esc(l.phone)}</a>` : '<span class="mut">no phone</span>'}${l.emails.length ? `<div class="mut">${esc(l.emails[0].email)}</div>` : ""}</td>
+  <td>${l.emails.length ? `<a href="mailto:${esc(l.emails[0].email)}" onclick="event.stopPropagation()">${esc(l.emails[0].email)}</a>${l.emails.length > 1 ? `<div class="mut">+${l.emails.length - 1} more in dossier</div>` : ""}` : '<span class="mut">none found</span>'}</td>
+  <td>${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^+\d]/g, ""))}" onclick="event.stopPropagation()">${esc(l.phone)}</a>` : '<span class="mut">no phone</span>'}</td>
   <td><span class="mut">${esc(l.contactStatus)}</span></td>
   <td><button class="btn" data-open="${esc(l.key)}">Dossier</button></td>
 </tr>`).join("");
@@ -534,7 +535,7 @@ const html = `<!doctype html>
       <th data-type="num">Score<span class="dir"></span></th><th data-type="text">Tier<span class="dir"></span></th>
       <th data-type="text">Business<span class="dir"></span></th><th data-type="text">Niche<span class="dir"></span></th>
       <th data-type="text">Market<span class="dir"></span></th><th data-type="num">Rating<span class="dir"></span></th>
-      <th data-type="text">Domain<span class="dir"></span></th><th data-type="text">Contact<span class="dir"></span></th>
+      <th data-type="text">Domain<span class="dir"></span></th><th data-type="text">Email<span class="dir"></span></th><th data-type="text">Phone<span class="dir"></span></th>
       <th data-type="text">Status<span class="dir"></span></th><th>Actions</th>
     </tr></thead>
     <tbody>${tableRows}</tbody>
