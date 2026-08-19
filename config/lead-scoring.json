@@ -39,7 +39,11 @@
   ],
   "niche_by_file": {
     "austin-coffee-shops.csv": "Coffee shop",
-    "austin-car-washes.csv": "Car wash"
+    "austin-car-washes.csv": "Car wash",
+    "round-rock-coffee-shops.csv": "Coffee shop",
+    "round-rock-car-washes.csv": "Car wash",
+    "cedar-park-coffee-shops.csv": "Coffee shop",
+    "cedar-park-car-washes.csv": "Car wash"
   },
-  "shared_link_hosts": ["linktr.ee", "linkin.bio", "beacons.ai"]
+  "shared_link_hosts": ["linktr.ee", "linkin.bio", "beacons.ai", "linktree.com", "instagram.com", "facebook.com"]
 }

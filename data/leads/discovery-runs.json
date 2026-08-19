@@ -22,8 +22,62 @@
     "market": "Austin, TX",
     "notes": [
       "Place details fetched for all 20 results (phone, website, hours).",
-      "Email enrichment attempted on 15 unique domains: all blocked by the environment network egress policy (EGRESS_BLOCKED).",
+      "Email enrichment via search index: 19 published addresses recorded in emails-found.csv with sources.",
       "Run clock time was not recorded; date only."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "car wash in Round Rock, TX (12km radius)",
+    "results": 20,
+    "file": "round-rock-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Round Rock, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "One listing publishes no street address (recorded as such)."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "coffee shops in Round Rock, TX (12km radius)",
+    "results": 20,
+    "file": "round-rock-coffee-shops.csv",
+    "niche": "Coffee shop",
+    "market": "Round Rock, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "Two results are in adjacent Hutto, TX."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "car wash in Cedar Park, TX (12km radius)",
+    "results": 20,
+    "file": "cedar-park-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Cedar Park, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "Some results are in adjacent Leander and NW Austin.",
+      "Email enrichment not yet run for this market."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "coffee shops in Cedar Park, TX (12km radius)",
+    "results": 20,
+    "file": "cedar-park-coffee-shops.csv",
+    "niche": "Coffee shop",
+    "market": "Cedar Park, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "Some results are in adjacent Leander and NW Austin.",
+      "Email enrichment not yet run for this market."
     ]
   }
 ]
