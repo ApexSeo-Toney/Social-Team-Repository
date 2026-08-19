@@ -98,6 +98,18 @@ for (const e of emailRows) {
   emailIndex.get(e.key).push({ email: e.email, source: e.source, confidence: e.confidence });
 }
 
+/* ---------------- keyword ranks (activate when rank-data.csv exists) ---------------- */
+const ranksPath = join(LEADS_DIR, "rank-data.csv");
+const rankRows = existsSync(ranksPath) ? parseCSV(readFileSync(ranksPath, "utf8")) : null;
+const rankActive = rankRows !== null;
+const rankIndex = new Map();
+if (rankActive) for (const r of rankRows) {
+  const d = normalizeDomain(r.domain);
+  if (!rankIndex.has(d)) rankIndex.set(d, []);
+  rankIndex.get(d).push({ keyword: r.keyword, position: parseInt(r.position, 10) });
+}
+const MAX_SCORE = CFG.max_score + (rankActive ? CFG.weights.rank_band.max_points : 0);
+
 /* ---------------- score (reproducible) ---------------- */
 for (const L of leads) {
   if (L.ratings.length > 1) L.rating = Math.round((L.ratings.reduce((a, b) => a + b, 0) / L.ratings.length) * 10) / 10;
@@ -109,6 +121,17 @@ for (const L of leads) {
   let band = { points: 0, label: "no rating on file" };
   if (L.rating != null) band = W.rating_band.bands.find(b => L.rating <= b.max) || { points: 0, label: "out of range" };
   parts.push({ label: "Google rating band", pts: band.points, max: 30, note: L.rating != null ? `${L.rating} (${band.label})` : "no rating on file" });
+  L.ranks = rankActive ? (rankIndex.get(L.domain) || []) : [];
+  if (rankActive) {
+    const best = L.ranks.length ? Math.min(...L.ranks.map(r => r.position)) : null;
+    let pts = 0, note = "no tracked keywords for this domain";
+    if (best !== null) {
+      const rband = CFG.weights.rank_band.bands.find(b => best >= b.min && best <= b.max);
+      pts = rband ? rband.points : 0;
+      note = `best position ${best} across ${L.ranks.length} tracked keyword(s)`;
+    }
+    parts.push({ label: "Keyword positions", pts, max: CFG.weights.rank_band.max_points, note });
+  }
   L.scoreParts = parts;
   L.score = parts.reduce((a, p) => a + p.pts, 0);
   L.tier = L.score >= CFG.tiers.HOT ? "HOT" : L.score >= CFG.tiers.QUALIFIED ? "QUALIFIED" : "WATCH";
@@ -187,7 +210,7 @@ for (const hub of hubs) {
       key: l.key, name: l.name, niche: l.niche,
       x: Math.round(hub.cx + Math.cos(angle) * ring),
       y: Math.round(hub.cy + Math.sin(angle) * ring * 0.82),
-      r: Math.round(5 + (l.score / CFG.max_score) * 9),
+      r: Math.round(5 + (l.score / MAX_SCORE) * 9),
       cls: l.website ? "n-site" : "n-nosite",
     });
   });
@@ -210,11 +233,11 @@ const blockers = [
     missing: kpi.emailVerified + " of " + kpi.total + " leads have a published email (found via search index, recorded with source in data/leads/emails-found.csv). Pattern-guessed addresses are never used.",
     unblock: "Grow coverage: allow outbound web in environment network settings and rerun enrichment, or add a verified lead-tool export to data/leads/emails-found.csv.",
   },
-  {
+  ...(rankActive ? [] : [{
     sev: "warn", name: "Keyword rank signals inactive (weight 0)",
     missing: "No rank data source exists, so the highest-value SEO signal cannot be scored.",
     unblock: "Add data/leads/rank-data.csv with columns domain,keyword,position from a rank API export.",
-  },
+  }]),
   {
     sev: "info", name: "No scheduler",
     missing: "Discovery runs are manual. Next scheduled run: none.",
@@ -402,7 +425,7 @@ const bar = (label, val, max) =>
 
 const tableRows = leads.map(l => `
 <tr data-key="${esc(l.key)}">
-  <td><span class="scoren">${l.score}</span><span class="mut"> /${CFG.max_score}</span></td>
+  <td><span class="scoren">${l.score}</span><span class="mut"> /${MAX_SCORE}</span></td>
   <td><span class="pill ${l.tier}">${l.tier}</span></td>
   <td><b>${esc(l.name)}</b>${l.locations.length > 1 ? `<div class="mut">${l.locations.length} locations</div>` : ""}</td>
   <td>${esc(l.niche)}</td>
@@ -420,6 +443,7 @@ const rubricRows = [
   ["Has a phone number", CFG.weights.has_phone.points, CFG.weights.has_phone.why],
   ["Multiple locations, one domain", CFG.weights.multi_location.points, CFG.weights.multi_location.why],
   ...CFG.weights.rating_band.bands.map(b => ["Rating " + b.label.split(":")[0], b.points, b.label.split(": ")[1] || ""]),
+  ...CFG.weights.rank_band.bands.map(b => ["Keyword " + b.label.split(":")[0], b.points, (b.label.split(": ")[1] || "") + (rankActive ? " (active)" : " (inactive until data/leads/rank-data.csv exists)")]),
 ].map(([a, b, c]) => `<tr><td>${esc(a)}</td><td>+${b}</td><td>${esc(c)}</td></tr>`).join("");
 
 const unmeasuredRows = CFG.unmeasured_signals.map(u =>
@@ -438,8 +462,8 @@ const funnelStages = [
 ];
 
 const dataBlob = JSON.stringify({
-  leads: leads.map(l => ({ key: l.key, name: l.name, niche: l.niche, market: l.market, rating: l.rating, phone: l.phone, website: l.website, domain: l.domain, locations: l.locations, score: l.score, tier: l.tier, parts: l.scoreParts, contactStatus: l.contactStatus, emails: l.emails })),
-  unmeasured: CFG.unmeasured_signals, max: CFG.max_score,
+  leads: leads.map(l => ({ key: l.key, name: l.name, niche: l.niche, market: l.market, rating: l.rating, phone: l.phone, website: l.website, domain: l.domain, locations: l.locations, score: l.score, tier: l.tier, parts: l.scoreParts, contactStatus: l.contactStatus, emails: l.emails, ranks: l.ranks })),
+  unmeasured: CFG.unmeasured_signals, max: MAX_SCORE, rankActive,
   consoleLines,
 }).replace(/</g, "\\u003c");
 
@@ -489,7 +513,7 @@ const html = `<!doctype html>
       ${sources.length ? sources.map(s => `<div class="srccard"><span><code>${esc("data/leads/" + s.file)}</code> ${esc(s.niche)}</span><b>${s.rows} rows</b></div>`).join("") : `<div class="emptycard"><b>No lead CSVs found.</b> Run a discovery query and save results into data/leads/.</div>`}
       <div class="srccard"><span><code>data/leads/discovery-runs.json</code> run manifest</span><b>${runs.length} runs</b></div>
       <div class="srccard"><span><code>data/leads/verified-emails.csv</code> verified contacts</span><b>${kpi.emailVerified} rows</b></div>
-      <div class="srccard"><span><code>data/leads/rank-data.csv</code> keyword ranks</span><b>missing</b></div>
+      <div class="srccard"><span><code>data/leads/rank-data.csv</code> keyword ranks</span><b>${rankActive ? rankRows.length + " rows" : "missing"}</b></div>
     </div>
     <div class="panel"><h3>Next actions</h3>
       ${blockers.map(b => `<div class="blocker ${b.sev}"><div class="bn">${esc(b.name)}</div><div class="bm">${esc(b.missing)}</div><div class="bu">Unblock: <code>${esc(b.unblock)}</code></div></div>`).join("")}
@@ -540,7 +564,7 @@ const html = `<!doctype html>
     </tr></thead>
     <tbody>${tableRows}</tbody>
   </table></div></div>` : `<div class="emptycard"><b>Zero opportunities.</b> No CSVs exist in data/leads/. Run a Maps discovery, save the CSV there, then regenerate with node dashboard.mjs.</div>`}
-  <details class="rubric"><summary>Scoring rubric (auditable, tiers: HOT at ${CFG.tiers.HOT}+, QUALIFIED at ${CFG.tiers.QUALIFIED}+, WATCH below ${CFG.tiers.QUALIFIED}; max ${CFG.max_score})</summary>
+  <details class="rubric"><summary>Scoring rubric (auditable, tiers: HOT at ${CFG.tiers.HOT}+, QUALIFIED at ${CFG.tiers.QUALIFIED}+, WATCH below ${CFG.tiers.QUALIFIED}; max ${MAX_SCORE})</summary>
     <table><thead><tr><th>Signal</th><th>Points</th><th>Basis</th></tr></thead>
     <tbody>${rubricRows}${unmeasuredRows}</tbody></table>
   </details>
@@ -622,7 +646,16 @@ function openDrawer(key){
   h += '<div class="sec">Locations (' + l.locations.length + ')</div><ul>';
   l.locations.forEach(function(x){ h += '<li>' + escH(x.address) + ', ' + escH(x.city) + ', ' + escH(x.state) + ' ' + escH(x.zip) + '</li>'; });
   h += '</ul>';
-  h += '<div class="sec">Keyword positions</div><p style="font-size:13px;color:#cfe0dd">No rank data source connected yet. Add data/leads/rank-data.csv to populate this and activate rank scoring.</p>';
+  h += '<div class="sec">Keyword positions</div>';
+  if (DATA.rankActive && l.ranks && l.ranks.length) {
+    h += '<table><tr><td><b style="color:#fff">Keyword</b></td><td style="text-align:right"><b style="color:#fff">Position</b></td></tr>';
+    l.ranks.slice().sort(function(a,b){ return a.position - b.position; }).forEach(function(r){ h += '<tr><td>' + escH(r.keyword) + '</td><td style="text-align:right;font-variant-numeric:tabular-nums">' + r.position + '</td></tr>'; });
+    h += '</table>';
+  } else if (DATA.rankActive) {
+    h += '<p style="font-size:13px;color:#cfe0dd">Rank data is connected, but no tracked keywords exist for this domain yet.</p>';
+  } else {
+    h += '<p style="font-size:13px;color:#cfe0dd">No rank data source connected yet. Add data/leads/rank-data.csv to populate this and activate rank scoring.</p>';
+  }
   h += '<div class="sec">SEO signals awaiting a source</div><ul>';
   DATA.unmeasured.forEach(function(u){ h += '<li>' + escH(u.signal) + '</li>'; });
   h += '</ul>';

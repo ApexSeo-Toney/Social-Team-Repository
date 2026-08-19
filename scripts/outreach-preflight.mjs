@@ -27,15 +27,22 @@ if (!existsSync(outreachCfgPath)) {
 } else {
   let cfg = {};
   try { cfg = JSON.parse(readFileSync(outreachCfgPath, "utf8")); } catch { cfg = {}; }
-  check("Sending domain configured", Boolean(cfg.sending_domain),
-    cfg.sending_domain ? `sending_domain: ${cfg.sending_domain}` : "sending_domain missing in config/outreach.json.",
-    "Set sending_domain (never the primary agency domain).");
-  check("CAN-SPAM mailing address", Boolean(cfg.mailing_address),
-    cfg.mailing_address ? "mailing_address present." : "mailing_address missing in config/outreach.json.",
-    "Set mailing_address.");
-  check("Unsubscribe path", Boolean(cfg.unsubscribe_url),
-    cfg.unsubscribe_url ? `unsubscribe_url: ${cfg.unsubscribe_url}` : "unsubscribe_url missing in config/outreach.json.",
-    "Set unsubscribe_url.");
+  // Placeholder values must never open the gate.
+  const isPlaceholder = (v) => typeof v !== "string" || v.trim() === "" ||
+    /replace[_ -]?me|example\.(com|org)|your[-_ ](domain|address)|<|>/i.test(v);
+  const field = (name, key, detailOk, unblock) => {
+    const v = cfg[key];
+    if (isPlaceholder(v)) {
+      check(name, false,
+        v ? `${key} looks like a placeholder ("${String(v).slice(0, 40)}..."). Real value required.` : `${key} missing in config/outreach.json.`,
+        unblock);
+    } else {
+      check(name, true, detailOk(v), unblock);
+    }
+  };
+  field("Sending domain configured", "sending_domain", v => `sending_domain: ${v}`, "Set sending_domain (never the primary agency domain).");
+  field("CAN-SPAM mailing address", "mailing_address", () => "mailing_address present.", "Set mailing_address (a real physical address).");
+  field("Unsubscribe path", "unsubscribe_url", v => `unsubscribe_url: ${v}`, "Set unsubscribe_url (a working link).");
 }
 
 // 2. Verified recipient addresses. Pattern-guessed addresses never count.

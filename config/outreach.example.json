@@ -1,0 +1,6 @@
+{
+  "comment": "Copy this file to config/outreach.json and replace every value with your real data. The preflight rejects placeholder-looking values, so the send gate cannot open until real values are in place. Never use your primary agency domain as the sending domain.",
+  "sending_domain": "REPLACE_ME-outreach-domain.com",
+  "mailing_address": "REPLACE_ME: street, city, state, zip (a real physical address, required in every email footer by CAN-SPAM)",
+  "unsubscribe_url": "https://REPLACE_ME-outreach-domain.com/unsubscribe"
+}
