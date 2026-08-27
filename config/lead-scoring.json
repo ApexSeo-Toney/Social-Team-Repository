@@ -16,18 +16,45 @@
     },
     "rank_band": {
       "bands": [
-        { "min": 11, "max": 50, "points": 30, "label": "positions 11 to 50 (page 2 to 5): biggest opportunity" },
-        { "min": 4, "max": 10, "points": 15, "label": "positions 4 to 10 (bottom of page 1): improvable" },
-        { "min": 1, "max": 3, "points": 5, "label": "positions 1 to 3: defending, softer opening" }
+        {
+          "min": 11,
+          "max": 50,
+          "points": 30,
+          "label": "positions 11 to 50 (page 2 to 5): biggest opportunity"
+        },
+        {
+          "min": 4,
+          "max": 10,
+          "points": 15,
+          "label": "positions 4 to 10 (bottom of page 1): improvable"
+        },
+        {
+          "min": 1,
+          "max": 3,
+          "points": 5,
+          "label": "positions 1 to 3: defending, softer opening"
+        }
       ],
       "max_points": 30,
       "why": "Measured keyword positions. Weight 0 until data/leads/rank-data.csv exists (columns: domain,keyword,position). When present, max score rises from 80 to 110."
     },
     "rating_band": {
       "bands": [
-        { "max": 3.9, "points": 30, "label": "3.9 or lower: visible reputation gap, strongest local-SEO opening" },
-        { "max": 4.5, "points": 20, "label": "4.0 to 4.5: established but improvable" },
-        { "max": 5.0, "points": 10, "label": "4.6 to 5.0: strong reputation, softer opening" }
+        {
+          "max": 3.9,
+          "points": 30,
+          "label": "3.9 or lower: visible reputation gap, strongest local-SEO opening"
+        },
+        {
+          "max": 4.5,
+          "points": 20,
+          "label": "4.0 to 4.5: established but improvable"
+        },
+        {
+          "max": 5.0,
+          "points": 10,
+          "label": "4.6 to 5.0: strong reputation, softer opening"
+        }
       ],
       "missing": 0,
       "why": "Google rating is a measured revenue and reputation proxy."
@@ -40,10 +67,22 @@
     "WATCH": 0
   },
   "unmeasured_signals": [
-    { "signal": "Review volume", "activates_when": "review counts are captured at discovery time (not present in current CSVs)" },
-    { "signal": "Core Web Vitals / LCP", "activates_when": "data/leads/cwv-data.csv exists with columns domain,lcp_ms,cwv_pass" },
-    { "signal": "Title/meta/schema/sitemap audit", "activates_when": "site crawling is possible (currently blocked by network egress policy)" },
-    { "signal": "Running paid ads on unranked terms", "activates_when": "an ads transparency source is connected" }
+    {
+      "signal": "Review volume",
+      "activates_when": "review counts are captured at discovery time (not present in current CSVs)"
+    },
+    {
+      "signal": "Core Web Vitals / LCP",
+      "activates_when": "data/leads/cwv-data.csv exists with columns domain,lcp_ms,cwv_pass"
+    },
+    {
+      "signal": "Title/meta/schema/sitemap audit",
+      "activates_when": "site crawling is possible (currently blocked by network egress policy)"
+    },
+    {
+      "signal": "Running paid ads on unranked terms",
+      "activates_when": "an ads transparency source is connected"
+    }
   ],
   "niche_by_file": {
     "austin-coffee-shops.csv": "Coffee shop",
@@ -51,7 +90,15 @@
     "round-rock-coffee-shops.csv": "Coffee shop",
     "round-rock-car-washes.csv": "Car wash",
     "cedar-park-coffee-shops.csv": "Coffee shop",
-    "cedar-park-car-washes.csv": "Car wash"
+    "cedar-park-car-washes.csv": "Car wash",
+    "psl-car-washes.csv": "Car wash"
   },
-  "shared_link_hosts": ["linktr.ee", "linkin.bio", "beacons.ai", "linktree.com", "instagram.com", "facebook.com"]
+  "shared_link_hosts": [
+    "linktr.ee",
+    "linkin.bio",
+    "beacons.ai",
+    "linktree.com",
+    "instagram.com",
+    "facebook.com"
+  ]
 }

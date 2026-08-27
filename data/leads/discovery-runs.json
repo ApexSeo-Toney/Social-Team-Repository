@@ -79,5 +79,21 @@
       "Some results are in adjacent Leander and NW Austin.",
       "Email enrichment not yet run for this market."
     ]
+  },
+  {
+    "date": "2026-08-27",
+    "source": "google-maps-mcp (Places API) + Sunbiz/BBB/D&B via search index",
+    "query": "car wash in Port Saint Lucie, FL (15km radius)",
+    "results": 17,
+    "file": "psl-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Port St. Lucie, FL",
+    "notes": [
+      "Place details fetched for all results (phone, website, rating, hours).",
+      "Owner names are not available from the Places API; researched separately via Florida Sunbiz, BBB and D&B through the search index, and recorded in the CSV with a per-row confidence grade and source.",
+      "Clean Machine and Mister Car Wash share 229 SW Port St Lucie Blvd: Clean Machine was acquired by Mister, so this is one site listed twice by Google.",
+      "Wash-N-Go ownership is contradictory: the About Us page credits the Gorant family while the careers page routes to Mammoth Holdings LLC recruiting.",
+      "Sunbiz could not be queried directly (network egress policy blocks it), so officer lists are incomplete for some entities."
+    ]
   }
 ]
