@@ -95,5 +95,43 @@
       "Wash-N-Go ownership is contradictory: the About Us page credits the Gorant family while the careers page routes to Mammoth Holdings LLC recruiting.",
       "Sunbiz could not be queried directly (network egress policy blocks it), so officer lists are incomplete for some entities."
     ]
+  },
+  {
+    "date": "2026-08-31",
+    "source": "google-maps-mcp (Places API) + Sunbiz/BBB/D&B/ZoomInfo and press via search index",
+    "query": "personal training studio Stuart / Port St Lucie, FL (27.2,-80.25, 30km radius)",
+    "results": 16,
+    "file": "treasure-coast-fitness.csv",
+    "niche": "Fitness studio",
+    "market": "Treasure Coast, FL (Stuart / Martin County)",
+    "notes": [
+      "High-ticket screen is by business model, not by verified price. The Places API returns no pricing, so every row here was kept because it is a private / one-on-one / small-group studio (the format that prices at $150-300+/month), and the $10-30/month commercial chains were excluded. Published rate cards were not retrievable: the network egress policy blocks fetching the studios' own pricing pages.",
+      "Owner names were researched separately from Maps and carry a per-row confidence grade and source. Names appearing only in customer reviews were NOT promoted to the Owner column.",
+      "Raw Athletic Club: reviews name a 'Tommy'; BBB lists Domenic Iacovone as Managing Member. BBB was used. The Stuart site formerly traded as Revive Gym, which is why its published email is on revivedx.com.",
+      "GT Fitness Gym, Top Fit Pros Training and Gretta Vitta Personal Trainer all list 2201 SE Indian St Bldg H4. Two separate owner-operators (Gretta Vitta-Everett, Jeffrey Urcan) share the building; Gretta Vitta Personal Trainer was dropped as a duplicate listing of GT Fitness Gym.",
+      "1Fitness Inc and Reform Athletic LLC share 841 NW Federal Hwy. Different domains and different operators, so both were kept.",
+      "The Center Gym phone differs by source: Google Maps publishes (772) 210-5744, secondary directories (772) 214-7140. The Maps value is in the CSV.",
+      "Sculpt & Tone publishes no phone on Google; the (540) 771-9110 number in the CSV comes from its Mindbody listing.",
+      "No email found for: Enhanced Functional Training, GT Fitness Gym, The Fitness Suite, Top Fit Pros Training, Reform Athletic, ZT's Fitness Studio (ZoomInfo shows it masked as t***@ztsfitness.com), Sculpt & Tone. Those cells are blank by rule - no address is ever constructed from a pattern."
+    ]
+  },
+  {
+    "date": "2026-08-31",
+    "source": "google-maps-mcp (Places API) + Sunbiz/BBB/D&B/ZoomInfo and press via search index",
+    "query": "private personal training studio Boca Raton / West Palm Beach, FL (26.4,-80.1, 35km radius)",
+    "results": 18,
+    "file": "gold-coast-fitness.csv",
+    "niche": "Fitness studio",
+    "market": "Gold Coast, FL (Boca Raton / West Palm Beach / Pompano Beach)",
+    "notes": [
+      "Same high-ticket screen as the Treasure Coast run: private and small-group personal-training studios only, no commercial-chain memberships. Pricing is not verifiable from the API.",
+      "Two franchise locations were kept and labelled as such (The Exercise Coach Boca Raton, Alloy Personal Training East Boca). Both are independently owned, so the local owner can buy SEO, but the local owner's name is not published.",
+      "The Axiom Personal Trainer Academy shares 1950 NW 2nd Ave with the Institute of Human Performance; it sells trainer certifications rather than training, so it was excluded.",
+      "L1FT Wellness Studio shares 1016 Clare Ave Ste 4B with L1FT GYM and was dropped as a duplicate listing.",
+      "Rodsquad publishes two Boca locations (West Boca on Clint Moore Rd, East Boca on N Federal Hwy) on one domain, so it scores the multi-location signal.",
+      "Boca Fitness And Wellness: Google publishes bocafitnessandwellness.fit, while the business, ZoomInfo and its own site use bocafitnessandwellness.com. The Maps-published value is in the CSV; the .com is the address to use for outreach.",
+      "Institute of Human Performance email info@ihpfit.com sits on a different domain than the site (ihpfitness.com) and comes only from a data aggregator, so it is graded low and was NOT promoted to verified-emails.csv.",
+      "No email found for: Xclusive A Private Gym, Advanced Fitness Protocol, Posh Fit, Michelle Fitness, L1FT GYM, Boca Fitness And Wellness (ZoomInfo masks it), Alloy East Boca, TRIBE Boca (ZoomInfo masks both owners), ProTrainer Studio, Become Fitness (listing masks it)."
+    ]
   }
 ]

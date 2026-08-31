@@ -91,7 +91,9 @@
     "round-rock-car-washes.csv": "Car wash",
     "cedar-park-coffee-shops.csv": "Coffee shop",
     "cedar-park-car-washes.csv": "Car wash",
-    "psl-car-washes.csv": "Car wash"
+    "psl-car-washes.csv": "Car wash",
+    "treasure-coast-fitness.csv": "Fitness studio",
+    "gold-coast-fitness.csv": "Fitness studio"
   },
   "shared_link_hosts": [
     "linktr.ee",
