@@ -1,0 +1,189 @@
+[
+  {
+    "date": "2026-08-18",
+    "source": "google-maps-mcp (Places API)",
+    "query": "coffee shops in Austin, TX (downtown center, 15km radius)",
+    "results": 20,
+    "file": "austin-coffee-shops.csv",
+    "niche": "Coffee shop",
+    "market": "Austin, TX",
+    "notes": [
+      "Place details fetched for all 20 results (phone, website, hours).",
+      "Run clock time was not recorded; date only."
+    ]
+  },
+  {
+    "date": "2026-08-18",
+    "source": "google-maps-mcp (Places API)",
+    "query": "car wash in Austin, TX (downtown center, 25km radius)",
+    "results": 20,
+    "file": "austin-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Austin, TX",
+    "notes": [
+      "Place details fetched for all 20 results (phone, website, hours).",
+      "Email enrichment via search index: 19 published addresses recorded in emails-found.csv with sources.",
+      "Run clock time was not recorded; date only."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "car wash in Round Rock, TX (12km radius)",
+    "results": 20,
+    "file": "round-rock-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Round Rock, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "One listing publishes no street address (recorded as such)."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "coffee shops in Round Rock, TX (12km radius)",
+    "results": 20,
+    "file": "round-rock-coffee-shops.csv",
+    "niche": "Coffee shop",
+    "market": "Round Rock, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "Two results are in adjacent Hutto, TX."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "car wash in Cedar Park, TX (12km radius)",
+    "results": 20,
+    "file": "cedar-park-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Cedar Park, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "Some results are in adjacent Leander and NW Austin.",
+      "Email enrichment not yet run for this market."
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "source": "google-maps-mcp (Places API)",
+    "query": "coffee shops in Cedar Park, TX (12km radius)",
+    "results": 20,
+    "file": "cedar-park-coffee-shops.csv",
+    "niche": "Coffee shop",
+    "market": "Cedar Park, TX",
+    "notes": [
+      "Place details fetched for all 20 results.",
+      "Some results are in adjacent Leander and NW Austin.",
+      "Email enrichment not yet run for this market."
+    ]
+  },
+  {
+    "date": "2026-08-27",
+    "source": "google-maps-mcp (Places API) + Sunbiz/BBB/D&B via search index",
+    "query": "car wash in Port Saint Lucie, FL (15km radius)",
+    "results": 17,
+    "file": "psl-car-washes.csv",
+    "niche": "Car wash",
+    "market": "Port St. Lucie, FL",
+    "notes": [
+      "Place details fetched for all results (phone, website, rating, hours).",
+      "Owner names are not available from the Places API; researched separately via Florida Sunbiz, BBB and D&B through the search index, and recorded in the CSV with a per-row confidence grade and source.",
+      "Clean Machine and Mister Car Wash share 229 SW Port St Lucie Blvd: Clean Machine was acquired by Mister, so this is one site listed twice by Google.",
+      "Wash-N-Go ownership is contradictory: the About Us page credits the Gorant family while the careers page routes to Mammoth Holdings LLC recruiting.",
+      "Sunbiz could not be queried directly (network egress policy blocks it), so officer lists are incomplete for some entities."
+    ]
+  },
+  {
+    "date": "2026-08-31",
+    "source": "google-maps-mcp (Places API) + Sunbiz/BBB/D&B/ZoomInfo and press via search index",
+    "query": "personal training studio Stuart / Port St Lucie, FL (27.2,-80.25, 30km radius)",
+    "results": 16,
+    "file": "treasure-coast-fitness.csv",
+    "niche": "Fitness studio",
+    "market": "Treasure Coast, FL (Stuart / Martin County)",
+    "notes": [
+      "High-ticket screen is by business model, not by verified price. The Places API returns no pricing, so every row here was kept because it is a private / one-on-one / small-group studio (the format that prices at $150-300+/month), and the $10-30/month commercial chains were excluded. Published rate cards were not retrievable: the network egress policy blocks fetching the studios' own pricing pages.",
+      "Owner names were researched separately from Maps and carry a per-row confidence grade and source. Names appearing only in customer reviews were NOT promoted to the Owner column.",
+      "Raw Athletic Club: reviews name a 'Tommy'; BBB lists Domenic Iacovone as Managing Member. BBB was used. The Stuart site formerly traded as Revive Gym, which is why its published email is on revivedx.com.",
+      "GT Fitness Gym, Top Fit Pros Training and Gretta Vitta Personal Trainer all list 2201 SE Indian St Bldg H4. Two separate owner-operators (Gretta Vitta-Everett, Jeffrey Urcan) share the building; Gretta Vitta Personal Trainer was dropped as a duplicate listing of GT Fitness Gym.",
+      "1Fitness Inc and Reform Athletic LLC share 841 NW Federal Hwy. Different domains and different operators, so both were kept.",
+      "The Center Gym phone differs by source: Google Maps publishes (772) 210-5744, secondary directories (772) 214-7140. The Maps value is in the CSV.",
+      "Sculpt & Tone publishes no phone on Google; the (540) 771-9110 number in the CSV comes from its Mindbody listing.",
+      "No email found for: Enhanced Functional Training, GT Fitness Gym, The Fitness Suite, Top Fit Pros Training, Reform Athletic, ZT's Fitness Studio (ZoomInfo shows it masked as t***@ztsfitness.com), Sculpt & Tone. Those cells are blank by rule - no address is ever constructed from a pattern."
+    ]
+  },
+  {
+    "date": "2026-08-31",
+    "source": "google-maps-mcp (Places API) + Sunbiz/BBB/D&B/ZoomInfo and press via search index",
+    "query": "private personal training studio Boca Raton / West Palm Beach, FL (26.4,-80.1, 35km radius)",
+    "results": 18,
+    "file": "gold-coast-fitness.csv",
+    "niche": "Fitness studio",
+    "market": "Gold Coast, FL (Boca Raton / West Palm Beach / Pompano Beach)",
+    "notes": [
+      "Same high-ticket screen as the Treasure Coast run: private and small-group personal-training studios only, no commercial-chain memberships. Pricing is not verifiable from the API.",
+      "Two franchise locations were kept and labelled as such (The Exercise Coach Boca Raton, Alloy Personal Training East Boca). Both are independently owned, so the local owner can buy SEO, but the local owner's name is not published.",
+      "The Axiom Personal Trainer Academy shares 1950 NW 2nd Ave with the Institute of Human Performance; it sells trainer certifications rather than training, so it was excluded.",
+      "L1FT Wellness Studio shares 1016 Clare Ave Ste 4B with L1FT GYM and was dropped as a duplicate listing.",
+      "Rodsquad publishes two Boca locations (West Boca on Clint Moore Rd, East Boca on N Federal Hwy) on one domain, so it scores the multi-location signal.",
+      "Boca Fitness And Wellness: Google publishes bocafitnessandwellness.fit, while the business, ZoomInfo and its own site use bocafitnessandwellness.com. The Maps-published value is in the CSV; the .com is the address to use for outreach.",
+      "Institute of Human Performance email info@ihpfit.com sits on a different domain than the site (ihpfitness.com) and comes only from a data aggregator, so it is graded low and was NOT promoted to verified-emails.csv.",
+      "No email found for: Xclusive A Private Gym, Advanced Fitness Protocol, Posh Fit, Michelle Fitness, L1FT GYM, Boca Fitness And Wellness (ZoomInfo masks it), Alloy East Boca, TRIBE Boca (ZoomInfo masks both owners), ProTrainer Studio, Become Fitness (listing masks it)."
+    ]
+  },
+  {
+    "date": "2026-09-01",
+    "source": "google-maps-mcp (Places API) + LinkedIn/PGA/BBB/press via search index",
+    "query": "golf simulator / indoor golf, Stuart-Port St Lucie (40km) and Boca Raton-West Palm Beach (40km)",
+    "results": 25,
+    "file": "treasure-gold-golf-simulators.csv",
+    "niche": "Golf simulator",
+    "market": "Treasure Coast and Gold Coast, FL",
+    "notes": [
+      "Owner or operator researched per row with a confidence grade and a named source. Names that appear ONLY in Google reviews are graded low and labelled as such - they are a first name a customer used, not a verified principal.",
+      "Municipal park courts, HOA and community amenity courts, and private member-owned country clubs were excluded: they have no owner who can buy SEO. Government-run public facilities that do market to the public were kept and labelled Government.",
+      "Set'em Up! (Port St. Lucie) surfaced in the pickleball search but is a volleyball academy, so it was excluded.",
+      "Back Nine Golf has three in-scope locations (Stuart/Jensen Beach, Port St. Lucie, West Boca) on one domain, and The Golf Crypt has three (Jupiter, Port St. Lucie, Palm Beach Gardens) on golfcrypt.com. The dashboard dedupes on normalized domain, so each brand merges into ONE row with a locations list. All six rows are kept separately in this CSV because each is a separately operated site.",
+      "Back Nine West Boca publishes no rating and no reviews on Google; the rating cell is blank rather than guessed.",
+      "NuGolf Studios has a single 6-year-old review and a 3.0 rating; the listing may be stale. Kept, because a 3.0 is the strongest local-SEO opening in the set if it is live.",
+      "Just Golf and Golf Performance Institute publish no website, so they cannot be pitched an SEO retainer as-is.",
+      "Delray Indoor Golf phone differs by source: Google publishes (561) 849-2620, a directory lists (804) 305-3743. The Maps value is in the CSV."
+    ]
+  },
+  {
+    "date": "2026-09-01",
+    "source": "google-maps-mcp (Places API) + municipal/county sites via search index",
+    "query": "golf driving range / practice facility, Stuart-Port St Lucie-Vero Beach (45km) and Boca Raton-West Palm Beach (40km)",
+    "results": 19,
+    "file": "treasure-gold-driving-ranges.csv",
+    "niche": "Driving range",
+    "market": "Treasure Coast and Gold Coast, FL",
+    "notes": [
+      "Owner or operator researched per row with a confidence grade and a named source. Names that appear ONLY in Google reviews are graded low and labelled as such - they are a first name a customer used, not a verified principal.",
+      "Municipal park courts, HOA and community amenity courts, and private member-owned country clubs were excluded: they have no owner who can buy SEO. Government-run public facilities that do market to the public were kept and labelled Government.",
+      "Set'em Up! (Port St. Lucie) surfaced in the pickleball search but is a volleyball academy, so it was excluded.",
+      "Standalone ranges are rare here, so this file also carries public daily-fee courses whose range is the practice facility. Six are government-run (Martin County, St. Lucie County, Palm Beach County, City of Fort Pierce, City of Boca Raton, Town of Palm Beach) and are labelled Government: they buy marketing through procurement, not a cold email, so treat them as low-priority.",
+      "St. Lucie Trail converted from semi-private to private per 2024 reviews; verify it still sells public tee times before pitching."
+    ]
+  },
+  {
+    "date": "2026-09-01",
+    "source": "google-maps-mcp (Places API) + club sites via search index",
+    "query": "pickleball courts / club / academy, Stuart-Port St Lucie-Fort Pierce and Boca Raton-West Palm Beach-Jupiter",
+    "results": 12,
+    "file": "treasure-gold-pickleball.csv",
+    "niche": "Pickleball facility",
+    "market": "Treasure Coast and Gold Coast, FL",
+    "notes": [
+      "Owner or operator researched per row with a confidence grade and a named source. Names that appear ONLY in Google reviews are graded low and labelled as such - they are a first name a customer used, not a verified principal.",
+      "Municipal park courts, HOA and community amenity courts, and private member-owned country clubs were excluded: they have no owner who can buy SEO. Government-run public facilities that do market to the public were kept and labelled Government.",
+      "Set'em Up! (Port St. Lucie) surfaced in the pickleball search but is a volleyball academy, so it was excluded.",
+      "The category is thin on commercial operators: the great majority of pickleball listings in both regions are city park courts or gated-community amenity courts with no business behind them. Twelve real operators is what the market actually holds, not a truncated list.",
+      "City Pickleball WPB publishes no website, and two reviews suggest it may have closed ('heard it is closing soon', 'Not a pickleball place'). Verify it is trading before contacting.",
+      "Whispering Pines Pickle Ball, Pickleball Academy of Florida and Boca Paddle publish no website; Dixson Pickleball Club uses a linktr.ee page rather than a site of its own."
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "comment": "Manual-send outreach config. Fill every value with your real data. Used by scripts/daily-batch.mjs for the email footer and signature. Placeholder values are rejected.",
+  "from_name": "REPLACE_ME: the name you sign emails with",
+  "from_email": "REPLACE_ME: the address you will send from",
+  "mailing_address": "REPLACE_ME: street, city, state, zip (required in every commercial email by CAN-SPAM)",
+  "unsubscribe_instruction": "REPLACE_ME: e.g. Reply with the word STOP and I will not contact you again.",
+  "_automated_sending_only": {
+    "comment": "Not needed for manual sending. Required only if automated sending is added later.",
+    "sending_domain": "",
+    "unsubscribe_url": ""
+  }
+}
