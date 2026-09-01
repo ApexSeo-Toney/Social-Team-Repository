@@ -93,7 +93,10 @@
     "cedar-park-car-washes.csv": "Car wash",
     "psl-car-washes.csv": "Car wash",
     "treasure-coast-fitness.csv": "Fitness studio",
-    "gold-coast-fitness.csv": "Fitness studio"
+    "gold-coast-fitness.csv": "Fitness studio",
+    "treasure-gold-golf-simulators.csv": "Golf simulator",
+    "treasure-gold-driving-ranges.csv": "Driving range",
+    "treasure-gold-pickleball.csv": "Pickleball facility"
   },
   "shared_link_hosts": [
     "linktr.ee",

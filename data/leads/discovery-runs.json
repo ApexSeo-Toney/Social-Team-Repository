@@ -133,5 +133,57 @@
       "Institute of Human Performance email info@ihpfit.com sits on a different domain than the site (ihpfitness.com) and comes only from a data aggregator, so it is graded low and was NOT promoted to verified-emails.csv.",
       "No email found for: Xclusive A Private Gym, Advanced Fitness Protocol, Posh Fit, Michelle Fitness, L1FT GYM, Boca Fitness And Wellness (ZoomInfo masks it), Alloy East Boca, TRIBE Boca (ZoomInfo masks both owners), ProTrainer Studio, Become Fitness (listing masks it)."
     ]
+  },
+  {
+    "date": "2026-09-01",
+    "source": "google-maps-mcp (Places API) + LinkedIn/PGA/BBB/press via search index",
+    "query": "golf simulator / indoor golf, Stuart-Port St Lucie (40km) and Boca Raton-West Palm Beach (40km)",
+    "results": 25,
+    "file": "treasure-gold-golf-simulators.csv",
+    "niche": "Golf simulator",
+    "market": "Treasure Coast and Gold Coast, FL",
+    "notes": [
+      "Owner or operator researched per row with a confidence grade and a named source. Names that appear ONLY in Google reviews are graded low and labelled as such - they are a first name a customer used, not a verified principal.",
+      "Municipal park courts, HOA and community amenity courts, and private member-owned country clubs were excluded: they have no owner who can buy SEO. Government-run public facilities that do market to the public were kept and labelled Government.",
+      "Set'em Up! (Port St. Lucie) surfaced in the pickleball search but is a volleyball academy, so it was excluded.",
+      "Back Nine Golf has three in-scope locations (Stuart/Jensen Beach, Port St. Lucie, West Boca) on one domain, and The Golf Crypt has three (Jupiter, Port St. Lucie, Palm Beach Gardens) on golfcrypt.com. The dashboard dedupes on normalized domain, so each brand merges into ONE row with a locations list. All six rows are kept separately in this CSV because each is a separately operated site.",
+      "Back Nine West Boca publishes no rating and no reviews on Google; the rating cell is blank rather than guessed.",
+      "NuGolf Studios has a single 6-year-old review and a 3.0 rating; the listing may be stale. Kept, because a 3.0 is the strongest local-SEO opening in the set if it is live.",
+      "Just Golf and Golf Performance Institute publish no website, so they cannot be pitched an SEO retainer as-is.",
+      "Delray Indoor Golf phone differs by source: Google publishes (561) 849-2620, a directory lists (804) 305-3743. The Maps value is in the CSV."
+    ]
+  },
+  {
+    "date": "2026-09-01",
+    "source": "google-maps-mcp (Places API) + municipal/county sites via search index",
+    "query": "golf driving range / practice facility, Stuart-Port St Lucie-Vero Beach (45km) and Boca Raton-West Palm Beach (40km)",
+    "results": 19,
+    "file": "treasure-gold-driving-ranges.csv",
+    "niche": "Driving range",
+    "market": "Treasure Coast and Gold Coast, FL",
+    "notes": [
+      "Owner or operator researched per row with a confidence grade and a named source. Names that appear ONLY in Google reviews are graded low and labelled as such - they are a first name a customer used, not a verified principal.",
+      "Municipal park courts, HOA and community amenity courts, and private member-owned country clubs were excluded: they have no owner who can buy SEO. Government-run public facilities that do market to the public were kept and labelled Government.",
+      "Set'em Up! (Port St. Lucie) surfaced in the pickleball search but is a volleyball academy, so it was excluded.",
+      "Standalone ranges are rare here, so this file also carries public daily-fee courses whose range is the practice facility. Six are government-run (Martin County, St. Lucie County, Palm Beach County, City of Fort Pierce, City of Boca Raton, Town of Palm Beach) and are labelled Government: they buy marketing through procurement, not a cold email, so treat them as low-priority.",
+      "St. Lucie Trail converted from semi-private to private per 2024 reviews; verify it still sells public tee times before pitching."
+    ]
+  },
+  {
+    "date": "2026-09-01",
+    "source": "google-maps-mcp (Places API) + club sites via search index",
+    "query": "pickleball courts / club / academy, Stuart-Port St Lucie-Fort Pierce and Boca Raton-West Palm Beach-Jupiter",
+    "results": 12,
+    "file": "treasure-gold-pickleball.csv",
+    "niche": "Pickleball facility",
+    "market": "Treasure Coast and Gold Coast, FL",
+    "notes": [
+      "Owner or operator researched per row with a confidence grade and a named source. Names that appear ONLY in Google reviews are graded low and labelled as such - they are a first name a customer used, not a verified principal.",
+      "Municipal park courts, HOA and community amenity courts, and private member-owned country clubs were excluded: they have no owner who can buy SEO. Government-run public facilities that do market to the public were kept and labelled Government.",
+      "Set'em Up! (Port St. Lucie) surfaced in the pickleball search but is a volleyball academy, so it was excluded.",
+      "The category is thin on commercial operators: the great majority of pickleball listings in both regions are city park courts or gated-community amenity courts with no business behind them. Twelve real operators is what the market actually holds, not a truncated list.",
+      "City Pickleball WPB publishes no website, and two reviews suggest it may have closed ('heard it is closing soon', 'Not a pickleball place'). Verify it is trading before contacting.",
+      "Whispering Pines Pickle Ball, Pickleball Academy of Florida and Boca Paddle publish no website; Dixson Pickleball Club uses a linktr.ee page rather than a site of its own."
+    ]
   }
 ]
